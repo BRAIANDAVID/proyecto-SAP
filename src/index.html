@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Simulador SAP S/4HANA (MM + EWM) · Sandbox ficticio</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230a6ed1'/%3E%3Ctext x='16' y='22' font-size='14' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3ESIM%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><span class="logo">SIM</span><div><b>S/4HANA · MM + EWM</b><small>Simulador local de práctica</small></div></div>
+    <div class="cmdbar"><input id="cmd" placeholder="/nMIGO, /n/SCWM/MON …" autocomplete="off" spellcheck="false" list="dl-tcodes"><button id="cmd_go" title="Ejecutar (Enter)">✔</button></div>
+    <nav class="nav">
+      <button data-vista="INICIO">Inicio</button>
+      <button data-vista="CASOS">Casos</button>
+      <button data-vista="CATALOGO">Transacciones</button>
+      <button data-vista="DATOS">Datos</button>
+      <button data-vista="SNAPSHOTS">Snapshots</button>
+      <button data-vista="CONFIG">Configuración</button>
+      <button data-vista="EVIDENCIAS">Evidencias</button>
+      <button data-vista="SMOKE">Smoke</button>
+    </nav>
+    <div class="badge-fict" title="Datos y reglas de simulación ficticios, sin relación con datos productivos ni de clientes">DATOS FICTICIOS · PRÁCTICA / PORTFOLIO</div>
+    <button class="tg" id="tg_panel" title="Mostrar/ocultar panel del caso">☰ Caso</button>
+  </header>
+  <div class="layout">
+    <aside id="casos" class="side"></aside>
+    <main id="work" class="work"></main>
+    <aside id="panel" class="panel"></aside>
+  </div>
+  <footer class="foot">
+    <div id="status" class="status"></div>
+    <div class="foot-r"><span id="guardado"></span><span id="sys"></span></div>
+  </footer>
+  <div id="datalists"></div>
+  <datalist id="dl-tcodes">
+    <option value="/nMM01"><option value="/nMM02"><option value="/nMM03"><option value="/nMSC1N"><option value="/nMSC2N"><option value="/nIQ01"><option value="/nIQ03">
+    <option value="/nME51N"><option value="/nME53N"><option value="/nME54N"><option value="/nME31K"><option value="/nME33K"><option value="/nME21N"><option value="/nME23N"><option value="/nME29N">
+    <option value="/nMIGO"><option value="/nMB1B"><option value="/nMBST"><option value="/nMB21"><option value="/nMB23"><option value="/nMB51"><option value="/nMB52"><option value="/nMMBE">
+    <option value="/nMI01"><option value="/nMI04"><option value="/nMI07"><option value="/nVL31N"><option value="/nVL01N"><option value="/nVL02N">
+    <option value="/n/SCWM/PRDI"><option value="/n/SCWM/MON"><option value="/n/SCWM/PRDO"><option value="/nSE16N">
+  </datalist>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

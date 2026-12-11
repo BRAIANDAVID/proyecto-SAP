@@ -1,0 +1,115 @@
+{
+  "advertencia": "Casos AGREGADOS para la suite del simulador (no forman parte del Excel original). Datos y reglas ficticios.",
+  "casos": [
+    {
+      "id": "SIM-MAT-01", "orden": 101, "suite": "simulador", "modulo": "MM", "proceso": "Crear material solo serializado (transformador genérico) MAT-TST-0004", "tipo": "Positivo",
+      "dependeDe": [], "dependeDeTexto": "- (ejecutar después de E2E-005)",
+      "precondicion": "Tipo de material MAT1 y perfil de nº de serie disponibles. E2E-005 ejecutado (MAT-TST-0004 no se grabó allí).",
+      "resultadoEsperado": "Material MAT-TST-0004 creado con perfil de número de serie (serie obligatoria) y SIN gestión de lotes.",
+      "criterioVerificacion": "MM03: perfil de nº de serie SER-TST informado y 'Gestión de lotes' desmarcado.",
+      "origen": "Agregado: perfil 'Solo serializado sin lote'"
+    },
+    {
+      "id": "SIM-MAT-02", "orden": 102, "suite": "simulador", "modulo": "MM", "proceso": "Crear números de serie para MAT-TST-0004", "tipo": "Positivo",
+      "dependeDe": ["SIM-MAT-01"], "dependeDeTexto": "SIM-MAT-01",
+      "precondicion": "MAT-TST-0004 creado con perfil de número de serie.",
+      "resultadoEsperado": "Series SN-TRF-0001 y SN-TRF-0002 creadas en estado disponible.",
+      "criterioVerificacion": "IQ03 muestra las dos series en estado AVLB.",
+      "origen": "Agregado: perfil 'Solo serializado sin lote'"
+    },
+    {
+      "id": "SIM-MAT-03", "orden": 103, "suite": "simulador", "modulo": "MM", "proceso": "Crear lote para material sin gestión de lotes", "tipo": "Negativo",
+      "dependeDe": ["SIM-MAT-01"], "dependeDeTexto": "SIM-MAT-01",
+      "precondicion": "MAT-TST-0004 sin gestión de lotes.",
+      "resultadoEsperado": "El sistema rechaza la creación del lote.",
+      "criterioVerificacion": "Mensaje de material no sujeto a gestión de lotes.",
+      "origen": "Agregado: perfil 'Solo serializado sin lote'"
+    },
+    {
+      "id": "SIM-RES-01", "orden": 111, "suite": "simulador", "modulo": "MM", "proceso": "Crear reserva para traslado (MB21, clase 301)", "tipo": "Positivo",
+      "dependeDe": ["E2E-016"], "dependeDeTexto": "E2E-016",
+      "precondicion": "Stock de MAT-TST-0001 en CT01/A001 (E2E-016).",
+      "resultadoEsperado": "Reserva creada para trasladar 1 PI de CT01/A001 a CT02/A002.",
+      "criterioVerificacion": "Número de reserva asignado (mensaje 'Reserva X creada').",
+      "origen": "Agregado: MB21/MB23 figuran en la hoja Transacciones ('Reservas para traslado')"
+    },
+    {
+      "id": "SIM-RES-02", "orden": 112, "suite": "simulador", "modulo": "MM", "proceso": "Visualizar reserva y cantidad reservada", "tipo": "Positivo",
+      "dependeDe": ["SIM-RES-01"], "dependeDeTexto": "SIM-RES-01",
+      "precondicion": "Reserva de SIM-RES-01 creada.",
+      "resultadoEsperado": "MB23 muestra la reserva y MMBE la cantidad reservada.",
+      "criterioVerificacion": "MMBE: columna Reservado = 1 en CT01/A001.",
+      "origen": "Agregado: MB23"
+    },
+    {
+      "id": "SIM-RES-03", "orden": 113, "suite": "simulador", "modulo": "MM", "proceso": "Traslado 301 con referencia a reserva", "tipo": "Positivo",
+      "dependeDe": ["SIM-RES-01"], "dependeDeTexto": "SIM-RES-01",
+      "precondicion": "Reserva abierta y SN-TST-0002 en CT01/A001.",
+      "resultadoEsperado": "Documento 301 contabilizado y reserva con retiro final.",
+      "criterioVerificacion": "MB23: cantidad retirada 1 y retiro final marcado.",
+      "origen": "Agregado: MB21 + MB1B"
+    },
+    {
+      "id": "SIM-RES-04", "orden": 114, "suite": "simulador", "modulo": "MM", "proceso": "Reserva con cantidad cero", "tipo": "Negativo",
+      "dependeDe": ["E2E-001"], "dependeDeTexto": "E2E-001",
+      "precondicion": "MAT-TST-0001 creado.",
+      "resultadoEsperado": "El sistema rechaza la cantidad cero.",
+      "criterioVerificacion": "Mensaje de cantidad inválida; no se crea reserva.",
+      "origen": "Agregado: MB21"
+    }
+  ],
+  "pasos": [
+    { "caso": "SIM-MAT-01", "paso": 1, "transaccion": "MM01 (Crear material)", "accion": "Tipo MAT1 y plantilla de perfil 'Solo serializado (sin lote)'", "valores": "MAT-TST-0004; MAT1", "resultadoEsperado": "Pantalla de creación abierta" },
+    { "caso": "SIM-MAT-01", "paso": 2, "transaccion": "MM01 - Vista Básica / Compras / Contabilidad / Almacén", "accion": "Completar datos", "valores": "Descripción 'Transformador de prueba (genérico, ficticio)'; UM = PI; G01; NUEVO; 1000,00; CT01 / A001", "resultadoEsperado": "Vistas completas" },
+    { "caso": "SIM-MAT-01", "paso": 3, "transaccion": "Grabar", "accion": "Guardar el material", "valores": "-", "resultadoEsperado": "Mensaje 'Material MAT-TST-0004 creado'" },
+    { "caso": "SIM-MAT-01", "paso": 4, "transaccion": "MM03 (Visualizar material)", "accion": "Verificar perfil de serie y lote", "valores": "MAT-TST-0004", "resultadoEsperado": "Perfil SER-TST; gestión de lotes desactivada" },
+    { "caso": "SIM-MAT-02", "paso": 1, "transaccion": "IQ01 (Crear números de serie)", "accion": "Crear series", "valores": "MAT-TST-0004; SN-TRF-0001 y SN-TRF-0002", "resultadoEsperado": "Series creadas" },
+    { "caso": "SIM-MAT-02", "paso": 2, "transaccion": "IQ03", "accion": "Verificar estado", "valores": "MAT-TST-0004", "resultadoEsperado": "Estado disponible en ambas series" },
+    { "caso": "SIM-MAT-03", "paso": 1, "transaccion": "MSC1N (Crear lote)", "accion": "Crear lote para MAT-TST-0004", "valores": "MAT-TST-0004; LT-TST-01", "resultadoEsperado": "Sistema rechaza: material no sujeto a gestión de lotes" },
+    { "caso": "SIM-RES-01", "paso": 1, "transaccion": "MB21 (Crear reserva)", "accion": "Clase de movimiento 301, fecha de necesidad, centro emisor y receptor", "valores": "301; CT01 / A001 → CT02 / A002", "resultadoEsperado": "Cabecera de reserva completa" },
+    { "caso": "SIM-RES-01", "paso": 2, "transaccion": "MB21 - Posición", "accion": "Ingresar material, cantidad y lote", "valores": "MAT-TST-0001; cantidad 1; LT-TST-01", "resultadoEsperado": "Posición cargada" },
+    { "caso": "SIM-RES-01", "paso": 3, "transaccion": "Grabar", "accion": "Guardar la reserva", "valores": "-", "resultadoEsperado": "Mensaje 'Reserva X creada'" },
+    { "caso": "SIM-RES-02", "paso": 1, "transaccion": "MB23 (Visualizar reserva)", "accion": "Consultar la reserva", "valores": "Número de reserva de SIM-RES-01", "resultadoEsperado": "Datos de la reserva visibles" },
+    { "caso": "SIM-RES-02", "paso": 2, "transaccion": "MMBE", "accion": "Verificar cantidad reservada", "valores": "MAT-TST-0001; CT01", "resultadoEsperado": "Reservado = 1 en A001" },
+    { "caso": "SIM-RES-03", "paso": 1, "transaccion": "MB1B (Traslado) - Clase 301", "accion": "Traslado con referencia a la reserva", "valores": "Reserva de SIM-RES-01; SN-TST-0002", "resultadoEsperado": "Documento 301 contabilizado" },
+    { "caso": "SIM-RES-03", "paso": 2, "transaccion": "MB23", "accion": "Verificar retiro", "valores": "Número de reserva", "resultadoEsperado": "Cantidad retirada 1 y retiro final" },
+    { "caso": "SIM-RES-04", "paso": 1, "transaccion": "MB21", "accion": "Crear reserva con cantidad 0", "valores": "MAT-TST-0001; cantidad 0", "resultadoEsperado": "Sistema rechaza la cantidad" }
+  ],
+  "smoke": [
+    { "id": "SMK-01", "titulo": "Plan cargado desde el Excel", "descripcion": "34 casos, 94 pasos y 74 transacciones presentes en data/plan-e2e.json." },
+    { "id": "SMK-02", "titulo": "Barra de comandos", "descripcion": "Las 13 transacciones clave (/nMM03, /nME21N, /nMB21, /nMIGO, /nMB1B, /nMBST, /nMI01, /nVL31N, /n/SCWM/PRDI, /n/SCWM/MON, /n/SCWM/PRDO, /nMMBE, /nIQ03) están simuladas." },
+    { "id": "SMK-03", "titulo": "Ciclo compras → EM", "descripcion": "Autopiloto E2E-001…E2E-016 sobre el seed: stock 10 PI en CT01/A001." },
+    { "id": "SMK-04", "titulo": "Anulación MBST", "descripcion": "Anular la EM deja stock 0 y series disponibles." },
+    { "id": "SMK-05", "titulo": "Flujo EWM", "descripcion": "Autopiloto E2E-030/E2E-031: stock 1 PI en BIN-TST-01." },
+    { "id": "SMK-06", "titulo": "Reserva MB21 → MB1B", "descripcion": "La reserva queda con retiro final." },
+    { "id": "SMK-07", "titulo": "Seed íntegro y restaurable", "descripcion": "El seed no tiene documentos y restaurarlo devuelve el estado inicial." }
+  ],
+  "reglasConfigurables": [
+    { "clave": "modoE2E009", "caso": "E2E-009", "texto": "SolPed sin precio de valoración", "estandar": "Advierte (permite grabar tras confirmar)", "estricto": "Bloquea (error)" },
+    { "clave": "modoE2E012", "caso": "E2E-012", "texto": "Contrato referenciando SolPed sin liberar", "estandar": "Advierte (permite continuar tras confirmar)", "estricto": "Impide la referencia (error)" },
+    { "clave": "modoE2E018", "caso": "E2E-018", "texto": "Entrada con cantidad mayor a la pedida", "estandar": "Advierte (permite contabilizar tras confirmar)", "estricto": "Bloquea si supera la tolerancia configurada" }
+  ],
+  "notasCasos": {
+    "E2E-001": "Plantilla 'Serializado + Lote' recomendada para MAT-TST-0001: E2E-016 y E2E-019 usan lote 'según configuración'. El Excel no define código de grupo de artículos ni de sector: el sandbox usa GRP-TST y TST.",
+    "E2E-002": "El sandbox ya trae los lotes LT-TST-01 y LT-TST-99 (bloqueado) de la Precondición 8.",
+    "E2E-005": "MAT-TST-0004 no se graba aquí; la suite del simulador lo usa después en SIM-MAT-01 (transformador solo serializado).",
+    "E2E-009": "ME51N no propone el precio del maestro automáticamente (botón 'Proponer precio'). Comportamiento configurable: ver Configuración.",
+    "E2E-010": "Estrategia de liberación simulada (1 o 2 códigos, configurable). Indicador 'X' = pendiente, '3' = liberación completa.",
+    "E2E-012": "Si la SolPed de E2E-008 ya se liberó en E2E-010, use 'Preparar estado' (la deja sin liberar) o la SolPed grabada en E2E-009 en modo estándar.",
+    "E2E-015": "Si en Configuración se desactiva la estrategia de pedidos, el pedido nace Activo y ME29N informa 'sin estrategia'.",
+    "E2E-016": "Cantidad 10 de material serializado = 10 series. 'Proponer series' completa SN-TST-0003… (creación automática simulada).",
+    "E2E-017": "Si el pedido ya está totalmente recibido también aparece la advertencia/bloqueo de cantidad (E2E-018).",
+    "E2E-019": "Requiere MAT-TST-0001 con gestión de lotes (plantilla 'Serializado + Lote').",
+    "E2E-020": "'Stock en cero' se cumple sobre el estado posterior a E2E-016 (use 'Preparar estado').",
+    "E2E-022": "E2E-020 anula la EM: antes de este caso use 'Preparar estado' o restaure el snapshot posterior a E2E-016.",
+    "E2E-023": "Tras E2E-022 el centro con 1 unidad es CT02 (SN-TST-0002). Para 'stock disponible 1' traslade 5 desde CT02/A002.",
+    "E2E-026": "Si SN-TST-0001 se devolvió en E2E-025 su estado es EDEL: use 'Preparar estado' u otra serie en stock.",
+    "E2E-027": "Use 'Preparar estado' para tener SN-TST-0002 en CT01 (en E2E-022 se trasladó a CT02).",
+    "E2E-029": "Con stock contable 10, contar 9 = 'una unidad menos' → mov. 702. Material serializado: indique la serie faltante en MI07.",
+    "E2E-030": "El pedido de E2E-013 es del centro CT01; el sandbox dirige la entrega entrante al centro CT03 / EW03 (regla simulada). En un sistema real la posición debería ser de un centro gestionado por EWM.",
+    "E2E-031": "Tras /SCWM/PRDI el stock queda en ZONA-EM (zona ficticia del sandbox) hasta confirmar la tarea hacia BIN-TST-01.",
+    "E2E-032": "Cree la tarea desde la entrega hacia BIN-TST-01 y confírmela indicando BIN-NOEXISTE como ubicación real.",
+    "E2E-033": "El Excel no define destinatario: la entrega de salida es una 'salida interna de prueba'. La SM usa el mov. 601.",
+    "E2E-034": "En /SCWM/PRDO indique cantidad 20: el control de stock EWM se evalúa primero."
+  }
+}

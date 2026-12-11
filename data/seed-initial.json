@@ -1,0 +1,946 @@
+{
+  "version": 1,
+  "aviso": "DATOS Y REGLAS FICTICIOS — Simulador local de práctica/portfolio de QA SAP. Sin relación con datos productivos ni de clientes.",
+  "sistema": {
+    "meta": {
+      "esquema": 1,
+      "descripcion": "Estado inicial del sandbox según la hoja Precondiciones. DATOS FICTICIOS.",
+      "fuente": "docs/Plan_E2E_MM_EWM_estandar_completo.xlsx",
+      "usuario": "QA-TST",
+      "mandante": "100",
+      "sistema": "SBX"
+    },
+    "config": {
+      "modoE2E009": "estandar",
+      "modoE2E012": "estandar",
+      "modoE2E018": "estandar",
+      "toleranciaExcesoEM": 0,
+      "estrategiaSolPed": "dos_codigos",
+      "pedidoConLiberacion": true,
+      "seriesAutoEnEM": true
+    },
+    "org": {
+      "sociedad": {
+        "SOC-TST": "Sociedad de prueba"
+      },
+      "orgCompras": {
+        "ORG-TST": {
+          "descripcion": "Organización de compras de prueba",
+          "sociedad": "SOC-TST",
+          "centros": [
+            "CT01",
+            "CT02",
+            "CT03"
+          ]
+        }
+      },
+      "gruposCompras": {
+        "G01": "Grupo de compras de prueba"
+      },
+      "centros": {
+        "CT01": {
+          "nombre": "Norte",
+          "sociedad": "SOC-TST",
+          "almacenes": {
+            "A001": "Almacén general"
+          }
+        },
+        "CT02": {
+          "nombre": "Sur",
+          "sociedad": "SOC-TST",
+          "almacenes": {
+            "A002": "Almacén general"
+          }
+        },
+        "CT03": {
+          "nombre": "Con EWM",
+          "sociedad": "SOC-TST",
+          "almacenes": {
+            "EW03": "Almacén IM vinculado al nº de almacén EWM EW03 (simplificación del sandbox)"
+          },
+          "ewm": "EW03"
+        }
+      },
+      "tiposMaterial": {
+        "MAT1": "Tipo de material de prueba"
+      },
+      "gruposArticulos": {
+        "GRP-TST": "Grupo de artículos de prueba (código ficticio: el Excel no define uno)"
+      },
+      "sectores": {
+        "TST": "Sector de prueba (código ficticio)"
+      },
+      "clasesValoracion": {
+        "NUEVO": "Clase de valoración de prueba"
+      },
+      "unidades": {
+        "PI": "Pieza"
+      },
+      "perfilesSerie": {
+        "SER-TST": "Perfil de nº de serie de prueba (ficticio)"
+      },
+      "movimientos": [
+        "101",
+        "102",
+        "122",
+        "201",
+        "301",
+        "541",
+        "542",
+        "551",
+        "701",
+        "702"
+      ],
+      "moneda": "ARS"
+    },
+    "maestros": {
+      "materiales": {},
+      "lotes": {
+        "MAT-TST-0002|LT-TST-01": {
+          "material": "MAT-TST-0002",
+          "lote": "LT-TST-01",
+          "bloqueado": false,
+          "origen": "Precondición 8",
+          "creado": "seed"
+        },
+        "MAT-TST-0002|LT-TST-99": {
+          "material": "MAT-TST-0002",
+          "lote": "LT-TST-99",
+          "bloqueado": true,
+          "origen": "Precondición 8 (bloqueado)",
+          "creado": "seed"
+        },
+        "MAT-TST-0001|LT-TST-01": {
+          "material": "MAT-TST-0001",
+          "lote": "LT-TST-01",
+          "bloqueado": false,
+          "origen": "E2E-016: \"según configuración\" (perfil Serializado + Lote)",
+          "creado": "seed"
+        },
+        "MAT-TST-0001|LT-TST-99": {
+          "material": "MAT-TST-0001",
+          "lote": "LT-TST-99",
+          "bloqueado": true,
+          "origen": "E2E-019: lote bloqueado (perfil Serializado + Lote)",
+          "creado": "seed"
+        }
+      },
+      "series": {},
+      "proveedores": {
+        "PRV-TST-1001": {
+          "nombre": "Proveedor principal (ficticio)",
+          "uso": "Pedidos y contratos"
+        },
+        "PRV-TST-2002": {
+          "nombre": "Proveedor de subcontratación (ficticio)",
+          "uso": "Subcontratación"
+        }
+      },
+      "centrosCoste": {
+        "CC-TST-01": {
+          "sociedad": "SOC-TST",
+          "descripcion": "Centro de coste de prueba (desguace)"
+        }
+      },
+      "ewm": {
+        "EW03": {
+          "centro": "CT03",
+          "almacenIM": "EW03",
+          "ubicaciones": {
+            "BIN-TST-01": "Ubicación de prueba",
+            "ZONA-EM": "Zona de entrada de mercancías (ficticia del sandbox)",
+            "ZONA-SM": "Zona de salida de mercancías (ficticia del sandbox)"
+          }
+        }
+      }
+    },
+    "docs": {
+      "solped": {},
+      "contratos": {},
+      "pedidos": {},
+      "material": {},
+      "reservas": {},
+      "entregasEntrantes": {},
+      "entregasSalida": {},
+      "tareasEWM": {},
+      "inventario": {}
+    },
+    "stock": [],
+    "ewmStock": [],
+    "rangos": {
+      "solped": 10000000,
+      "contrato": 4600000000,
+      "pedido": 4500000000,
+      "material": 4900000000,
+      "reserva": 1000,
+      "entregaEntrante": 180000000,
+      "entregaSalida": 80000000,
+      "tarea": 100000,
+      "inventario": 100000000
+    }
+  },
+  "resultados": {
+    "casos": {
+      "E2E-001": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-002": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-003": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-004": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-005": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-006": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-007": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-008": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-009": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-010": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-011": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-012": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-013": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-014": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-015": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-016": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-017": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-018": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-019": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-020": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-021": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-022": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-023": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-024": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-025": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-026": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-027": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-028": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-029": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-030": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-031": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-032": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-033": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-034": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "SIM-MAT-01": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "SIM-MAT-02": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "SIM-MAT-03": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "SIM-RES-01": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "SIM-RES-02": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "SIM-RES-03": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "SIM-RES-04": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      }
+    },
+    "pasos": {
+      "E2E-001#1": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-001#2": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-001#3": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-001#4": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-001#5": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-001#6": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-001#7": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-002#1": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-002#2": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-002#3": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-002#4": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-003#1": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-003#2": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-004#1": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-004#2": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-005#1": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-005#2": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-006#1": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-006#2": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-007#1": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-008#1": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-008#2": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-008#3": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-008#4": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-008#5": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-009#1": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-009#2": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-010#1": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-010#2": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-010#3": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-011#1": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-011#2": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-011#3": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-011#4": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-011#5": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-012#1": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-013#1": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-013#2": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-013#3": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-014#1": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-015#1": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-015#2": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-015#3": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-016#1": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-016#2": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-016#3": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-016#4": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-016#5": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-016#6": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-017#1": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-017#2": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-017#3": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-018#1": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-018#2": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-019#1": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-019#2": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-020#1": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-020#2": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-020#3": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-021#1": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-022#1": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-022#2": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-022#3": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-022#4": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-023#1": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-023#2": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-024#1": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-024#2": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-025#1": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-025#2": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-025#3": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-026#1": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-026#2": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-027#1": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-027#2": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-028#1": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-028#2": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-029#1": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-029#2": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-029#3": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-030#1": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-030#2": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-030#3": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-031#1": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-031#2": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-031#3": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-031#4": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-032#1": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-032#2": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-033#1": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-033#2": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-033#3": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-034#1": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "E2E-034#2": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "SIM-MAT-01#1": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "SIM-MAT-01#2": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "SIM-MAT-01#3": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "SIM-MAT-01#4": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "SIM-MAT-02#1": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "SIM-MAT-02#2": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "SIM-MAT-03#1": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "SIM-RES-01#1": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "SIM-RES-01#2": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "SIM-RES-01#3": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "SIM-RES-02#1": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "SIM-RES-02#2": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "SIM-RES-03#1": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "SIM-RES-03#2": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      },
+      "SIM-RES-04#1": {
+        "estado": "Pendiente",
+        "observacion": "",
+        "actualizado": null
+      }
+    },
+    "autopruebas": {},
+    "smoke": {}
+  },
+  "evidencias": [],
+  "referencias": {},
+  "ui": {
+    "casoActivo": null,
+    "pasoActivo": null
+  }
+}

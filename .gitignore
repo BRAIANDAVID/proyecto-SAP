@@ -1,0 +1,17 @@
+# Dependencias (el proyecto no usa ninguna, por si se agregan)
+node_modules/
+
+# Estado de ejecución local del sandbox (se regenera desde data/seed-initial.json)
+data/sandbox-db.json
+data/*.tmp
+data/snapshots/
+
+# Reportes exportados (quitar esta línea si querés versionar evidencias para el portfolio)
+evidencias/
+
+# Sistema / editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log

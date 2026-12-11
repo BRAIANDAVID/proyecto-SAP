@@ -1,0 +1,2195 @@
+{
+  "fuente": "Plan_E2E_MM_EWM_estandar_completo.xlsx",
+  "advertencia": "Copia literal del Excel. Todos los datos son ficticios (ver hoja Leyenda).",
+  "leyenda": [
+    "Plan E2E estándar MM / EWM - datos ficticios de práctica",
+    "Propósito: ejecutar un ciclo completo de Materials Management y Extended Warehouse Management con casos positivos, negativos y de frontera, en un sistema de práctica propio.",
+    "Todos los datos son inventados. No uses datos de ningún cliente ni de un sistema productivo.",
+    "Hojas",
+    "Precondiciones: requisitos generales del entorno y de datos.",
+    "Datos_ficticios: códigos a crear en el sistema. Celdas amarillas editables.",
+    "Casos_E2E: 34 casos con precondición, resultado esperado y dependencia.",
+    "Pasos_detallados: paso a paso de cada caso (transacción, acción, valores y resultado del paso).",
+    "Resumen: totales calculados con fórmulas.",
+    "Cómo usarlo",
+    "1. Revisá Precondiciones y preparalas en el sistema.",
+    "2. Ejecutá los casos en el orden de la columna Orden, respetando Depende de.",
+    "3. Marcá Estado y anotá lo que realmente ocurrió en Resultado real.",
+    "Advertencia de versión",
+    "Los nombres de transacciones, pestañas y clases de movimiento son estándar de SAP. Pueden variar según la versión de S/4HANA y la configuración. Antes de ejecutar, verificá cada paso en tu sistema y documentá cualquier diferencia."
+  ],
+  "encabezados": {
+    "Transacciones": [
+      "Área",
+      "Transacción",
+      "Descripción",
+      "Usada en el plan",
+      "Notas"
+    ],
+    "Precondiciones": [
+      "#",
+      "Precondición general",
+      "Cómo verificarla"
+    ],
+    "Datos_ficticios": [
+      "Concepto",
+      "Valor ficticio",
+      "Uso"
+    ],
+    "Casos_E2E": [
+      "ID",
+      "Orden",
+      "Módulo",
+      "Proceso",
+      "Tipo",
+      "Depende de",
+      "Precondición",
+      "Resultado esperado",
+      "Criterio de verificación",
+      "Estado",
+      "Resultado real / observación"
+    ],
+    "Pasos_detallados": [
+      "ID caso",
+      "Paso",
+      "Transacción / aplicación",
+      "Acción",
+      "Valores / campos",
+      "Resultado esperado del paso",
+      "Estado del paso"
+    ],
+    "Resumen": [
+      "Indicador",
+      "Cantidad"
+    ]
+  },
+  "transacciones": [
+    {
+      "area": "Navegación y configuración",
+      "transaccion": "SPRO",
+      "descripcion": "Customizing (IMG) del sistema",
+      "usadaEnPlan": "Sí",
+      "notas": "Base para ajustar configuración de práctica"
+    },
+    {
+      "area": "Navegación y configuración",
+      "transaccion": "OX10",
+      "descripcion": "Definir centros",
+      "usadaEnPlan": "Sí",
+      "notas": "Centros CT01, CT02, CT03"
+    },
+    {
+      "area": "Navegación y configuración",
+      "transaccion": "OX09 / OX18",
+      "descripcion": "Sociedades y organizaciones de compras (según versión)",
+      "usadaEnPlan": "Sí",
+      "notas": "Asignación de organización de compras"
+    },
+    {
+      "area": "Navegación y configuración",
+      "transaccion": "OMJJ",
+      "descripcion": "Tipos de movimiento (vista de configuración)",
+      "usadaEnPlan": "No",
+      "notas": "Consulta de clases de movimiento"
+    },
+    {
+      "area": "Navegación y configuración",
+      "transaccion": "OX02",
+      "descripcion": "Definir códigos de sociedad (según versión)",
+      "usadaEnPlan": "No",
+      "notas": "Solo si se crea sociedad propia"
+    },
+    {
+      "area": "Navegación y configuración",
+      "transaccion": "SU01",
+      "descripcion": "Mantenimiento de usuarios",
+      "usadaEnPlan": "Sí",
+      "notas": "Crear usuario de práctica"
+    },
+    {
+      "area": "Navegación y configuración",
+      "transaccion": "PFCG",
+      "descripcion": "Mantenimiento de roles",
+      "usadaEnPlan": "Sí",
+      "notas": "Asignar roles de práctica"
+    },
+    {
+      "area": "Navegación y configuración",
+      "transaccion": "SU53",
+      "descripcion": "Análisis de falta de autorización",
+      "usadaEnPlan": "Sí",
+      "notas": "Diagnosticar caso de permisos"
+    },
+    {
+      "area": "Navegación y configuración",
+      "transaccion": "SU01 / PFCG - SAP_ALL",
+      "descripcion": "Perfil de superusuario",
+      "usadaEnPlan": "No recomendado",
+      "notas": "Solo en sandbox propio; ver notas"
+    },
+    {
+      "area": "Datos maestros",
+      "transaccion": "MM01",
+      "descripcion": "Crear material",
+      "usadaEnPlan": "Sí",
+      "notas": "Vistas Básica, Compras, Contabilidad, Almacén"
+    },
+    {
+      "area": "Datos maestros",
+      "transaccion": "MM02",
+      "descripcion": "Modificar material",
+      "usadaEnPlan": "Sí",
+      "notas": "Cambios de vistas y lote"
+    },
+    {
+      "area": "Datos maestros",
+      "transaccion": "MM03",
+      "descripcion": "Visualizar material",
+      "usadaEnPlan": "Sí",
+      "notas": "Verificación de vistas"
+    },
+    {
+      "area": "Datos maestros",
+      "transaccion": "MM60",
+      "descripcion": "Listado de materiales",
+      "usadaEnPlan": "No",
+      "notas": "Consulta general"
+    },
+    {
+      "area": "Datos maestros",
+      "transaccion": "MM17 / MM01 (tipo)",
+      "descripcion": "Gestión de tipos de material",
+      "usadaEnPlan": "Sí",
+      "notas": "Tipo MAT1"
+    },
+    {
+      "area": "Datos maestros",
+      "transaccion": "MSC1N / MSC2N",
+      "descripcion": "Crear / modificar lotes",
+      "usadaEnPlan": "Sí",
+      "notas": "Lotes LT-TST-01 y LT-TST-99"
+    },
+    {
+      "area": "Datos maestros",
+      "transaccion": "IQ01",
+      "descripcion": "Crear números de serie",
+      "usadaEnPlan": "Sí",
+      "notas": "Series SN-TST-0001 y SN-TST-0002"
+    },
+    {
+      "area": "Datos maestros",
+      "transaccion": "IQ02",
+      "descripcion": "Modificar números de serie",
+      "usadaEnPlan": "No",
+      "notas": "Cambiar estado de series"
+    },
+    {
+      "area": "Datos maestros",
+      "transaccion": "IQ03",
+      "descripcion": "Visualizar números de serie",
+      "usadaEnPlan": "Sí",
+      "notas": "Verificación de estado de series"
+    },
+    {
+      "area": "Datos maestros",
+      "transaccion": "MK01 / XK01",
+      "descripcion": "Crear proveedor (acreedor)",
+      "usadaEnPlan": "Sí",
+      "notas": "PRV-TST-1001 y PRV-TST-2002"
+    },
+    {
+      "area": "Datos maestros",
+      "transaccion": "MK03 / XK03",
+      "descripcion": "Visualizar proveedor",
+      "usadaEnPlan": "No",
+      "notas": "Consulta de proveedores"
+    },
+    {
+      "area": "Datos maestros",
+      "transaccion": "KS01 / KS03",
+      "descripcion": "Crear / visualizar centro de coste",
+      "usadaEnPlan": "Sí",
+      "notas": "CC-TST-01"
+    },
+    {
+      "area": "Datos maestros",
+      "transaccion": "IE01 / IE02 / IE03 / IE05",
+      "descripcion": "Equipos: crear, modificar, visualizar, activar",
+      "usadaEnPlan": "Opcional",
+      "notas": "Para flujos con equipos y PM"
+    },
+    {
+      "area": "Compras",
+      "transaccion": "ME51N",
+      "descripcion": "Crear solicitud de pedido",
+      "usadaEnPlan": "Sí",
+      "notas": "Solicitud de pedido clase de stock"
+    },
+    {
+      "area": "Compras",
+      "transaccion": "ME52N",
+      "descripcion": "Modificar solicitud de pedido",
+      "usadaEnPlan": "No",
+      "notas": "Cambios sobre SolPed"
+    },
+    {
+      "area": "Compras",
+      "transaccion": "ME53N",
+      "descripcion": "Visualizar solicitud de pedido",
+      "usadaEnPlan": "No",
+      "notas": "Consulta"
+    },
+    {
+      "area": "Compras",
+      "transaccion": "ME54N",
+      "descripcion": "Liberar solicitud de pedido",
+      "usadaEnPlan": "Sí",
+      "notas": "Liberación de estrategia"
+    },
+    {
+      "area": "Compras",
+      "transaccion": "ME31K",
+      "descripcion": "Crear contrato marco (pedido abierto)",
+      "usadaEnPlan": "Sí",
+      "notas": "Clase CPRO"
+    },
+    {
+      "area": "Compras",
+      "transaccion": "ME32K / ME33K",
+      "descripcion": "Modificar / visualizar contrato",
+      "usadaEnPlan": "Sí",
+      "notas": "Consulta y cambios del contrato"
+    },
+    {
+      "area": "Compras",
+      "transaccion": "ME35K",
+      "descripcion": "Liberar pedido abierto",
+      "usadaEnPlan": "Opcional",
+      "notas": "Según estrategia del contrato"
+    },
+    {
+      "area": "Compras",
+      "transaccion": "ME21N",
+      "descripcion": "Crear pedido de compras",
+      "usadaEnPlan": "Sí",
+      "notas": "Pedido general y pedido de programación PPRO"
+    },
+    {
+      "area": "Compras",
+      "transaccion": "ME22N",
+      "descripcion": "Modificar pedido de compras",
+      "usadaEnPlan": "No",
+      "notas": "Cambios sobre pedidos"
+    },
+    {
+      "area": "Compras",
+      "transaccion": "ME23N",
+      "descripcion": "Visualizar pedido de compras",
+      "usadaEnPlan": "Sí",
+      "notas": "Estado del pedido"
+    },
+    {
+      "area": "Compras",
+      "transaccion": "ME29N",
+      "descripcion": "Liberar pedido de compras",
+      "usadaEnPlan": "Sí",
+      "notas": "Liberación de pedido general"
+    },
+    {
+      "area": "Compras",
+      "transaccion": "ME2N / ME2M",
+      "descripcion": "Listados de pedidos",
+      "usadaEnPlan": "No",
+      "notas": "Control de pedidos abiertos"
+    },
+    {
+      "area": "Compras",
+      "transaccion": "ME2L",
+      "descripcion": "Pedidos por proveedor",
+      "usadaEnPlan": "No",
+      "notas": "Consulta"
+    },
+    {
+      "area": "Movimientos de mercancías",
+      "transaccion": "MIGO",
+      "descripcion": "Contabilizar movimiento de mercancías",
+      "usadaEnPlan": "Sí",
+      "notas": "Entrada 101, devolución 122, salida 541/542/551, traspaso 301/321"
+    },
+    {
+      "area": "Movimientos de mercancías",
+      "transaccion": "MB1A",
+      "descripcion": "Salida de mercancías (genérica)",
+      "usadaEnPlan": "Opcional",
+      "notas": "Salidas sin MIGO"
+    },
+    {
+      "area": "Movimientos de mercancías",
+      "transaccion": "MB1B",
+      "descripcion": "Traslados (transferencia de stock)",
+      "usadaEnPlan": "Sí",
+      "notas": "Traslado 301 entre centros"
+    },
+    {
+      "area": "Movimientos de mercancías",
+      "transaccion": "MB1C",
+      "descripcion": "Entradas de mercancías (genérica)",
+      "usadaEnPlan": "Opcional",
+      "notas": "Entradas sin pedido"
+    },
+    {
+      "area": "Movimientos de mercancías",
+      "transaccion": "MB21 / MB22 / MB23",
+      "descripcion": "Crear / modificar / visualizar reserva",
+      "usadaEnPlan": "Sí",
+      "notas": "Reservas para traslado"
+    },
+    {
+      "area": "Movimientos de mercancías",
+      "transaccion": "MBST",
+      "descripcion": "Anular documento de material",
+      "usadaEnPlan": "Sí",
+      "notas": "Reversa de documentos"
+    },
+    {
+      "area": "Movimientos de mercancías",
+      "transaccion": "MB51",
+      "descripcion": "Lista de documentos de material",
+      "usadaEnPlan": "Sí",
+      "notas": "Seguimiento de movimientos"
+    },
+    {
+      "area": "Movimientos de mercancías",
+      "transaccion": "MB52",
+      "descripcion": "Stock por lista (existencias)",
+      "usadaEnPlan": "Sí",
+      "notas": "Verificación de stock"
+    },
+    {
+      "area": "Movimientos de mercancías",
+      "transaccion": "MB5L / MB5T",
+      "descripcion": "Stock en tránsito / stock de subcontratación",
+      "usadaEnPlan": "Opcional",
+      "notas": "Control de stock especial"
+    },
+    {
+      "area": "Movimientos de mercancías",
+      "transaccion": "MMBE",
+      "descripcion": "Resumen de stock",
+      "usadaEnPlan": "Sí",
+      "notas": "Verificación de stock por centro"
+    },
+    {
+      "area": "Inventario",
+      "transaccion": "MI01",
+      "descripcion": "Crear documento de inventario físico",
+      "usadaEnPlan": "Sí",
+      "notas": "Conteo"
+    },
+    {
+      "area": "Inventario",
+      "transaccion": "MI04",
+      "descripcion": "Introducir conteo",
+      "usadaEnPlan": "Sí",
+      "notas": "Registrar cantidad contada"
+    },
+    {
+      "area": "Inventario",
+      "transaccion": "MI07",
+      "descripcion": "Contabilizar diferencias de inventario",
+      "usadaEnPlan": "Sí",
+      "notas": "Movimientos 701/702"
+    },
+    {
+      "area": "Inventario",
+      "transaccion": "MI20 / MI24",
+      "descripcion": "Listados de diferencias de inventario",
+      "usadaEnPlan": "Opcional",
+      "notas": "Control de diferencias"
+    },
+    {
+      "area": "Control de calidad",
+      "transaccion": "QA01",
+      "descripcion": "Crear lote de inspección manual",
+      "usadaEnPlan": "Opcional",
+      "notas": "Caso con lote de inspección"
+    },
+    {
+      "area": "Control de calidad",
+      "transaccion": "QA11 / QA32",
+      "descripcion": "Decisión de empleo de lote de inspección",
+      "usadaEnPlan": "Opcional",
+      "notas": "Liberar stock de control de calidad"
+    },
+    {
+      "area": "Control de calidad",
+      "transaccion": "QA03",
+      "descripcion": "Visualizar lote de inspección",
+      "usadaEnPlan": "Opcional",
+      "notas": "Consulta"
+    },
+    {
+      "area": "Entregas",
+      "transaccion": "VL31N",
+      "descripcion": "Crear entrega entrante",
+      "usadaEnPlan": "Sí",
+      "notas": "Recepción con serie"
+    },
+    {
+      "area": "Entregas",
+      "transaccion": "VL32N",
+      "descripcion": "Modificar entrega entrante",
+      "usadaEnPlan": "Opcional",
+      "notas": "Corregir entrega"
+    },
+    {
+      "area": "Entregas",
+      "transaccion": "VL01N",
+      "descripcion": "Crear entrega de salida",
+      "usadaEnPlan": "Sí",
+      "notas": "Salida desde EWM o WM"
+    },
+    {
+      "area": "Entregas",
+      "transaccion": "VL02N",
+      "descripcion": "Modificar entrega de salida",
+      "usadaEnPlan": "Opcional",
+      "notas": "Picking y números de serie"
+    },
+    {
+      "area": "Entregas",
+      "transaccion": "VL10B / VL10A",
+      "descripcion": "Pedidos con vencimiento para la entrega",
+      "usadaEnPlan": "Opcional",
+      "notas": "Crear entregas desde pedidos"
+    },
+    {
+      "area": "Entregas",
+      "transaccion": "VL06O",
+      "descripcion": "Monitor de entregas salientes",
+      "usadaEnPlan": "Opcional",
+      "notas": "Seguimiento"
+    },
+    {
+      "area": "EWM",
+      "transaccion": "/SCWM/MON",
+      "descripcion": "Monitor de almacén",
+      "usadaEnPlan": "Sí",
+      "notas": "Visualizar stock y tareas en EWM"
+    },
+    {
+      "area": "EWM",
+      "transaccion": "/SCWM/PRDI",
+      "descripcion": "Actualizar entregas entrantes en EWM",
+      "usadaEnPlan": "Sí",
+      "notas": "Recepción en depósito"
+    },
+    {
+      "area": "EWM",
+      "transaccion": "/SCWM/PRDO",
+      "descripcion": "Actualizar entregas salientes en EWM",
+      "usadaEnPlan": "Sí",
+      "notas": "Picking y salida"
+    },
+    {
+      "area": "EWM",
+      "transaccion": "/SCWM/RFUI",
+      "descripcion": "Interfaz RF de almacén",
+      "usadaEnPlan": "Opcional",
+      "notas": "Confirmación con terminal (si está activa)"
+    },
+    {
+      "area": "EWM",
+      "transaccion": "/SCWM/WHTASK / LT01 (según versión)",
+      "descripcion": "Tareas de almacén",
+      "usadaEnPlan": "Opcional",
+      "notas": "Creación de tareas"
+    },
+    {
+      "area": "Finanzas (verificación)",
+      "transaccion": "FB03",
+      "descripcion": "Visualizar documento contable",
+      "usadaEnPlan": "Sí",
+      "notas": "Verificar contabilización de movimientos"
+    },
+    {
+      "area": "Finanzas (verificación)",
+      "transaccion": "FB08",
+      "descripcion": "Anular documento contable",
+      "usadaEnPlan": "Opcional",
+      "notas": "Anulación desde FI"
+    },
+    {
+      "area": "Finanzas (verificación)",
+      "transaccion": "FBL3N / FAGLL03",
+      "descripcion": "Listado de cuentas de acreedores / cuentas del libro mayor",
+      "usadaEnPlan": "Opcional",
+      "notas": "Conciliación"
+    },
+    {
+      "area": "Facturas (opcional)",
+      "transaccion": "MIRO / MIR7",
+      "descripcion": "Registrar factura / factura bloqueada",
+      "usadaEnPlan": "Opcional",
+      "notas": "Caso de diferencias en factura"
+    },
+    {
+      "area": "Reportes y auditoría",
+      "transaccion": "SE16N",
+      "descripcion": "Visualizar tablas",
+      "usadaEnPlan": "Sí",
+      "notas": "Verificar datos de tablas (por ejemplo MSEG, MKPF)"
+    },
+    {
+      "area": "Reportes y auditoría",
+      "transaccion": "SE37 / SE38",
+      "descripcion": "Ejecutar funciones y programas",
+      "usadaEnPlan": "Opcional",
+      "notas": "Solo si hay reportes de práctica"
+    },
+    {
+      "area": "Reportes y auditoría",
+      "transaccion": "SLG1",
+      "descripcion": "Visualizar log de aplicación",
+      "usadaEnPlan": "Opcional",
+      "notas": "Diagnóstico de errores"
+    },
+    {
+      "area": "Reportes y auditoría",
+      "transaccion": "SM21",
+      "descripcion": "Log del sistema",
+      "usadaEnPlan": "Opcional",
+      "notas": "Diagnóstico técnico"
+    },
+    {
+      "area": "Reportes y auditoría",
+      "transaccion": "SM37",
+      "descripcion": "Monitor de jobs",
+      "usadaEnPlan": "Opcional",
+      "notas": "Jobs de práctica"
+    },
+    {
+      "area": "Reportes y auditoría",
+      "transaccion": "ST22",
+      "descripcion": "Dumps ABAP",
+      "usadaEnPlan": "Opcional",
+      "notas": "Diagnóstico técnico"
+    },
+    {
+      "area": "Reportes y auditoría",
+      "transaccion": "SE11",
+      "descripcion": "Diccionario de datos",
+      "usadaEnPlan": "Opcional",
+      "notas": "Revisar estructura de tablas"
+    }
+  ],
+  "precondiciones": [
+    {
+      "num": 1,
+      "texto": "Sistema S/4HANA de práctica accesible con usuario propio y roles de MM, EWM y QM.",
+      "comoVerificar": "Iniciar sesión y abrir el launchpad."
+    },
+    {
+      "num": 2,
+      "texto": "Tipo de material MAT1 y grupos de artículos de prueba configurados.",
+      "comoVerificar": "SPRO / transacción de tipos de material."
+    },
+    {
+      "num": 3,
+      "texto": "Centros CT01 (Norte), CT02 (Sur) y CT03 (EWM) creados, con almacenes A001 y A002.",
+      "comoVerificar": "OX10 / SPRO de centros y almacenes."
+    },
+    {
+      "num": 4,
+      "texto": "Organización de compras ORG-TST, grupo de compras G01 y sociedad SOC-TST asignados a los centros.",
+      "comoVerificar": "Verificar en MM01 y ME51N."
+    },
+    {
+      "num": 5,
+      "texto": "Estrategia de liberación de solicitudes de pedido configurada, o liberación simple para práctica.",
+      "comoVerificar": "Revisar la estrategia en ME54N."
+    },
+    {
+      "num": 6,
+      "texto": "Proveedores PRV-TST-1001 (principal) y PRV-TST-2002 (subcontratación) creados como acreedores.",
+      "comoVerificar": "MK01 / XK01."
+    },
+    {
+      "num": 7,
+      "texto": "Perfil de número de serie activo para MAT-TST-0001.",
+      "comoVerificar": "MM03, vista Almacén."
+    },
+    {
+      "num": 8,
+      "texto": "Gestión de lotes activa para MAT-TST-0002 y lotes LT-TST-01 y LT-TST-99 creados (LT-TST-99 marcado como bloqueado).",
+      "comoVerificar": "MSC2N / MM03."
+    },
+    {
+      "num": 9,
+      "texto": "Centro CT03 con almacén EWM EW03 configurado, con ubicación BIN-TST-01 creada y sin BIN-NOEXISTE.",
+      "comoVerificar": "/SCWM/... de configuración EWM o monitor de almacén."
+    },
+    {
+      "num": 10,
+      "texto": "Centro de coste CC-TST-01 creado en la sociedad SOC-TST.",
+      "comoVerificar": "KS01 / KS03."
+    },
+    {
+      "num": 11,
+      "texto": "Tipos de movimiento 101, 102, 122, 201, 301, 541, 542, 551, 701 y 702 disponibles.",
+      "comoVerificar": "Verificar en MIGO y MB1B."
+    },
+    {
+      "num": 12,
+      "texto": "Stock inicial de MAT-TST-0001 (al menos 2 unidades de prueba) antes de los casos de salida.",
+      "comoVerificar": "MMBE antes de empezar."
+    }
+  ],
+  "datosFicticios": [
+    {
+      "concepto": "Material serializado",
+      "valor": "MAT-TST-0001",
+      "uso": "Medidor de prueba"
+    },
+    {
+      "concepto": "Material con lote",
+      "valor": "MAT-TST-0002",
+      "uso": "Control de lote"
+    },
+    {
+      "concepto": "Material básico",
+      "valor": "MAT-TST-0003",
+      "uso": "Caso sin controles"
+    },
+    {
+      "concepto": "Proveedor principal",
+      "valor": "PRV-TST-1001",
+      "uso": "Pedidos y contratos"
+    },
+    {
+      "concepto": "Proveedor subcontratación",
+      "valor": "PRV-TST-2002",
+      "uso": "Subcontratación"
+    },
+    {
+      "concepto": "Sociedad",
+      "valor": "SOC-TST",
+      "uso": "Sociedad de prueba"
+    },
+    {
+      "concepto": "Organización de compras",
+      "valor": "ORG-TST",
+      "uso": "Compras"
+    },
+    {
+      "concepto": "Grupo de compras",
+      "valor": "G01",
+      "uso": "Compras"
+    },
+    {
+      "concepto": "Centro origen",
+      "valor": "CT01",
+      "uso": "Norte"
+    },
+    {
+      "concepto": "Centro destino",
+      "valor": "CT02",
+      "uso": "Sur"
+    },
+    {
+      "concepto": "Centro EWM",
+      "valor": "CT03",
+      "uso": "Con EWM"
+    },
+    {
+      "concepto": "Almacén CT01",
+      "valor": "A001",
+      "uso": "Almacén general"
+    },
+    {
+      "concepto": "Almacén CT02",
+      "valor": "A002",
+      "uso": "Almacén general"
+    },
+    {
+      "concepto": "Número de almacén EWM",
+      "valor": "EW03",
+      "uso": "EWM"
+    },
+    {
+      "concepto": "Lote válido",
+      "valor": "LT-TST-01",
+      "uso": "Lotes"
+    },
+    {
+      "concepto": "Lote bloqueado",
+      "valor": "LT-TST-99",
+      "uso": "Caso negativo"
+    },
+    {
+      "concepto": "Serie 1",
+      "valor": "SN-TST-0001",
+      "uso": "Entrada y salida"
+    },
+    {
+      "concepto": "Serie 2",
+      "valor": "SN-TST-0002",
+      "uso": "Traslado y subcontratación"
+    },
+    {
+      "concepto": "Precio",
+      "valor": "1000,00 ARS",
+      "uso": "Valoración"
+    },
+    {
+      "concepto": "Centro de coste",
+      "valor": "CC-TST-01",
+      "uso": "Desguace"
+    },
+    {
+      "concepto": "Ubicación EWM válida",
+      "valor": "BIN-TST-01",
+      "uso": "EWM"
+    },
+    {
+      "concepto": "Ubicación inexistente",
+      "valor": "BIN-NOEXISTE",
+      "uso": "Caso negativo"
+    }
+  ],
+  "casos": [
+    {
+      "id": "E2E-001",
+      "orden": 1,
+      "modulo": "MM",
+      "proceso": "Crear material serializado",
+      "tipo": "Positivo",
+      "dependeDeTexto": "-",
+      "dependeDe": [],
+      "precondicion": "Tipo de material MAT1 y grupo de artículos disponibles. Usuario con roles de creación de materiales. Centros CT01 y CT02 creados. Organización de compras ORG-TST asignada a CT01.",
+      "resultadoEsperado": "Material MAT-TST-0001 creado con vistas Básica, Compras, Contabilidad y Almacén.",
+      "criterioVerificacion": "Consultar con MM03 y verificar cada vista.",
+      "estado": "Pendiente",
+      "resultadoReal": ""
+    },
+    {
+      "id": "E2E-002",
+      "orden": 2,
+      "modulo": "MM",
+      "proceso": "Crear material con gestión de lote",
+      "tipo": "Positivo",
+      "dependeDeTexto": "E2E-001",
+      "dependeDe": [
+        "E2E-001"
+      ],
+      "precondicion": "Gestión de lotes activa en la configuración del material. Mismos centros que E2E-001.",
+      "resultadoEsperado": "Material MAT-TST-0002 creado con indicador de lote obligatorio.",
+      "criterioVerificacion": "MM03: campo 'Gestión de lotes' marcado.",
+      "estado": "Pendiente",
+      "resultadoReal": ""
+    },
+    {
+      "id": "E2E-003",
+      "orden": 3,
+      "modulo": "MM",
+      "proceso": "Crear material básico sin serie ni lote",
+      "tipo": "Positivo",
+      "dependeDeTexto": "-",
+      "dependeDe": [],
+      "precondicion": "Tipo de material y grupo de artículos disponibles.",
+      "resultadoEsperado": "Material MAT-TST-0003 creado sin controles especiales.",
+      "criterioVerificacion": "Creación sin mensajes de error bloqueantes.",
+      "estado": "Pendiente",
+      "resultadoReal": ""
+    },
+    {
+      "id": "E2E-004",
+      "orden": 4,
+      "modulo": "MM",
+      "proceso": "Crear material con número duplicado",
+      "tipo": "Negativo",
+      "dependeDeTexto": "E2E-001",
+      "dependeDe": [
+        "E2E-001"
+      ],
+      "precondicion": "MAT-TST-0001 ya existe.",
+      "resultadoEsperado": "El sistema impide la creación con número existente.",
+      "criterioVerificacion": "Mensaje de número ya existente; no se crea registro nuevo.",
+      "estado": "Pendiente",
+      "resultadoReal": ""
+    },
+    {
+      "id": "E2E-005",
+      "orden": 5,
+      "modulo": "MM",
+      "proceso": "Crear material sin unidad de medida base",
+      "tipo": "Negativo",
+      "dependeDeTexto": "-",
+      "dependeDe": [],
+      "precondicion": "Tipo de material disponible.",
+      "resultadoEsperado": "El sistema impide grabar sin UM base.",
+      "criterioVerificacion": "Mensaje de campo obligatorio.",
+      "estado": "Pendiente",
+      "resultadoReal": ""
+    },
+    {
+      "id": "E2E-006",
+      "orden": 6,
+      "modulo": "MM",
+      "proceso": "Crear números de serie para el material",
+      "tipo": "Positivo",
+      "dependeDeTexto": "E2E-001",
+      "dependeDe": [
+        "E2E-001"
+      ],
+      "precondicion": "MAT-TST-0001 creado con perfil de número de serie activo.",
+      "resultadoEsperado": "Series SN-TST-0001 y SN-TST-0002 creadas y en estado disponible.",
+      "criterioVerificacion": "Consulta de series muestra las dos series.",
+      "estado": "Pendiente",
+      "resultadoReal": ""
+    },
+    {
+      "id": "E2E-007",
+      "orden": 7,
+      "modulo": "MM",
+      "proceso": "Crear número de serie duplicado",
+      "tipo": "Negativo",
+      "dependeDeTexto": "E2E-006",
+      "dependeDe": [
+        "E2E-006"
+      ],
+      "precondicion": "SN-TST-0001 ya existe.",
+      "resultadoEsperado": "El sistema rechaza la serie duplicada.",
+      "criterioVerificacion": "Mensaje de serie ya existente.",
+      "estado": "Pendiente",
+      "resultadoReal": ""
+    },
+    {
+      "id": "E2E-008",
+      "orden": 8,
+      "modulo": "MM",
+      "proceso": "Solicitud de pedido completa",
+      "tipo": "Positivo",
+      "dependeDeTexto": "E2E-001",
+      "dependeDe": [
+        "E2E-001"
+      ],
+      "precondicion": "MAT-TST-0001, centro CT01, grupo de compras G01 y organización ORG-TST disponibles.",
+      "resultadoEsperado": "Solicitud de pedido creada con posición 10 (MAT-TST-0001, cantidad 10).",
+      "criterioVerificacion": "Número de SolPed asignado y datos correctos.",
+      "estado": "Pendiente",
+      "resultadoReal": ""
+    },
+    {
+      "id": "E2E-009",
+      "orden": 9,
+      "modulo": "MM",
+      "proceso": "Solicitud de pedido sin precio",
+      "tipo": "Negativo",
+      "dependeDeTexto": "E2E-001",
+      "dependeDe": [
+        "E2E-001"
+      ],
+      "precondicion": "Material sin precio de valoración.",
+      "resultadoEsperado": "El sistema advierte o bloquea según la configuración.",
+      "criterioVerificacion": "Registrar mensaje y comportamiento real.",
+      "estado": "Pendiente",
+      "resultadoReal": ""
+    },
+    {
+      "id": "E2E-010",
+      "orden": 10,
+      "modulo": "MM",
+      "proceso": "Liberar solicitud de pedido",
+      "tipo": "Positivo",
+      "dependeDeTexto": "E2E-008",
+      "dependeDe": [
+        "E2E-008"
+      ],
+      "precondicion": "SolPed creada y pendiente de liberación.",
+      "resultadoEsperado": "Todos los códigos de liberación quedan liberados.",
+      "criterioVerificacion": "Indicador de liberación en estado 3.",
+      "estado": "Pendiente",
+      "resultadoReal": ""
+    },
+    {
+      "id": "E2E-011",
+      "orden": 11,
+      "modulo": "MM",
+      "proceso": "Contrato marco referenciando SolPed liberada",
+      "tipo": "Positivo",
+      "dependeDeTexto": "E2E-010",
+      "dependeDe": [
+        "E2E-010"
+      ],
+      "precondicion": "SolPed liberada. Proveedor PRV-TST-1001 creado.",
+      "resultadoEsperado": "Contrato marco creado con clase CPRO y posición con precio.",
+      "criterioVerificacion": "Número de contrato asignado y precio correcto.",
+      "estado": "Pendiente",
+      "resultadoReal": ""
+    },
+    {
+      "id": "E2E-012",
+      "orden": 12,
+      "modulo": "MM",
+      "proceso": "Contrato con SolPed sin liberar",
+      "tipo": "Negativo",
+      "dependeDeTexto": "E2E-008",
+      "dependeDe": [
+        "E2E-008"
+      ],
+      "precondicion": "SolPed creada sin liberar.",
+      "resultadoEsperado": "El sistema impide o advierte la referencia.",
+      "criterioVerificacion": "Registrar mensaje y comportamiento real.",
+      "estado": "Pendiente",
+      "resultadoReal": ""
+    },
+    {
+      "id": "E2E-013",
+      "orden": 13,
+      "modulo": "MM",
+      "proceso": "Pedido general desde contrato",
+      "tipo": "Positivo",
+      "dependeDeTexto": "E2E-011",
+      "dependeDe": [
+        "E2E-011"
+      ],
+      "precondicion": "Contrato marco creado.",
+      "resultadoEsperado": "Pedido general creado tomando datos del contrato, cantidad 10.",
+      "criterioVerificacion": "Proveedor, precio y cantidad heredados.",
+      "estado": "Pendiente",
+      "resultadoReal": ""
+    },
+    {
+      "id": "E2E-014",
+      "orden": 14,
+      "modulo": "MM",
+      "proceso": "Pedido con cantidad cero",
+      "tipo": "Negativo",
+      "dependeDeTexto": "E2E-011",
+      "dependeDe": [
+        "E2E-011"
+      ],
+      "precondicion": "Contrato disponible.",
+      "resultadoEsperado": "El sistema rechaza la cantidad cero.",
+      "criterioVerificacion": "Mensaje de cantidad inválida.",
+      "estado": "Pendiente",
+      "resultadoReal": ""
+    },
+    {
+      "id": "E2E-015",
+      "orden": 15,
+      "modulo": "MM",
+      "proceso": "Liberar pedido general",
+      "tipo": "Positivo",
+      "dependeDeTexto": "E2E-013",
+      "dependeDe": [
+        "E2E-013"
+      ],
+      "precondicion": "Pedido general creado.",
+      "resultadoEsperado": "Pedido liberado o sin estrategia, según configuración.",
+      "criterioVerificacion": "Estado del pedido Activo.",
+      "estado": "Pendiente",
+      "resultadoReal": ""
+    },
+    {
+      "id": "E2E-016",
+      "orden": 16,
+      "modulo": "MM",
+      "proceso": "Entrada de mercancías contra pedido con serie y lote",
+      "tipo": "Positivo",
+      "dependeDeTexto": "E2E-015;E2E-006",
+      "dependeDe": [
+        "E2E-015",
+        "E2E-006"
+      ],
+      "precondicion": "Pedido liberado. SN-TST-0001 y SN-TST-0002 creadas. Lote LT-TST-01 disponible para MAT-TST-0002 o MAT-TST-0001 según configuración.",
+      "resultadoEsperado": "Documento de material 101 contabilizado y stock actualizado.",
+      "criterioVerificacion": "Documento generado; stock en el centro CT01.",
+      "estado": "Pendiente",
+      "resultadoReal": ""
+    },
+    {
+      "id": "E2E-017",
+      "orden": 17,
+      "modulo": "MM",
+      "proceso": "Entrada con número de serie ya utilizado",
+      "tipo": "Negativo",
+      "dependeDeTexto": "E2E-016",
+      "dependeDe": [
+        "E2E-016"
+      ],
+      "precondicion": "SN-TST-0001 ya consumida en E2E-016.",
+      "resultadoEsperado": "El sistema rechaza el movimiento.",
+      "criterioVerificacion": "Mensaje de serie no disponible; documento no contabilizado.",
+      "estado": "Pendiente",
+      "resultadoReal": ""
+    },
+    {
+      "id": "E2E-018",
+      "orden": 18,
+      "modulo": "MM",
+      "proceso": "Entrada con cantidad mayor a la pedida",
+      "tipo": "Frontera",
+      "dependeDeTexto": "E2E-015",
+      "dependeDe": [
+        "E2E-015"
+      ],
+      "precondicion": "Pedido de cantidad 10.",
+      "resultadoEsperado": "El sistema advierte o bloquea según la tolerancia configurada.",
+      "criterioVerificacion": "Registrar tolerancia y mensaje.",
+      "estado": "Pendiente",
+      "resultadoReal": ""
+    },
+    {
+      "id": "E2E-019",
+      "orden": 19,
+      "modulo": "MM",
+      "proceso": "Entrada con lote bloqueado",
+      "tipo": "Negativo",
+      "dependeDeTexto": "E2E-016",
+      "dependeDe": [
+        "E2E-016"
+      ],
+      "precondicion": "LT-TST-99 marcado como bloqueado.",
+      "resultadoEsperado": "El sistema bloquea el movimiento.",
+      "criterioVerificacion": "Mensaje de lote bloqueado.",
+      "estado": "Pendiente",
+      "resultadoReal": ""
+    },
+    {
+      "id": "E2E-020",
+      "orden": 20,
+      "modulo": "MM",
+      "proceso": "Anulación del documento de entrada",
+      "tipo": "Positivo",
+      "dependeDeTexto": "E2E-016",
+      "dependeDe": [
+        "E2E-016"
+      ],
+      "precondicion": "Documento 101 contabilizado.",
+      "resultadoEsperado": "Documento de anulación generado y stock revertido.",
+      "criterioVerificacion": "Stock en cero y documento de reversa visible en MB51.",
+      "estado": "Pendiente",
+      "resultadoReal": ""
+    },
+    {
+      "id": "E2E-021",
+      "orden": 21,
+      "modulo": "MM",
+      "proceso": "Anular documento ya anulado",
+      "tipo": "Negativo",
+      "dependeDeTexto": "E2E-020",
+      "dependeDe": [
+        "E2E-020"
+      ],
+      "precondicion": "Documento ya anulado.",
+      "resultadoEsperado": "El sistema rechaza la segunda anulación.",
+      "criterioVerificacion": "Mensaje de documento ya anulado.",
+      "estado": "Pendiente",
+      "resultadoReal": ""
+    },
+    {
+      "id": "E2E-022",
+      "orden": 22,
+      "modulo": "MM",
+      "proceso": "Traslado entre centros con serie",
+      "tipo": "Positivo",
+      "dependeDeTexto": "E2E-016",
+      "dependeDe": [
+        "E2E-016"
+      ],
+      "precondicion": "Stock de SN-TST-0002 en CT01.",
+      "resultadoEsperado": "Stock trasladado a CT02.",
+      "criterioVerificacion": "Stock en CT01 -1 y en CT02 +1; serie en nuevo centro.",
+      "estado": "Pendiente",
+      "resultadoReal": ""
+    },
+    {
+      "id": "E2E-023",
+      "orden": 23,
+      "modulo": "MM",
+      "proceso": "Traslado sin stock suficiente",
+      "tipo": "Negativo",
+      "dependeDeTexto": "E2E-022",
+      "dependeDe": [
+        "E2E-022"
+      ],
+      "precondicion": "Stock disponible menor a la cantidad a trasladar.",
+      "resultadoEsperado": "El sistema rechaza por stock insuficiente.",
+      "criterioVerificacion": "Mensaje de stock insuficiente.",
+      "estado": "Pendiente",
+      "resultadoReal": ""
+    },
+    {
+      "id": "E2E-024",
+      "orden": 24,
+      "modulo": "MM",
+      "proceso": "Traslado de serie que ya no está en origen",
+      "tipo": "Negativo",
+      "dependeDeTexto": "E2E-022",
+      "dependeDe": [
+        "E2E-022"
+      ],
+      "precondicion": "SN-TST-0002 ya trasladada a CT02.",
+      "resultadoEsperado": "El sistema rechaza el traslado desde CT01.",
+      "criterioVerificacion": "Mensaje de serie no disponible en origen.",
+      "estado": "Pendiente",
+      "resultadoReal": ""
+    },
+    {
+      "id": "E2E-025",
+      "orden": 25,
+      "modulo": "MM",
+      "proceso": "Devolución a proveedor",
+      "tipo": "Positivo",
+      "dependeDeTexto": "E2E-016",
+      "dependeDe": [
+        "E2E-016"
+      ],
+      "precondicion": "Stock de MAT-TST-0001 disponible en CT01.",
+      "resultadoEsperado": "Devolución registrada y stock descontado.",
+      "criterioVerificacion": "Stock actualizado; documento de devolución visible.",
+      "estado": "Pendiente",
+      "resultadoReal": ""
+    },
+    {
+      "id": "E2E-026",
+      "orden": 26,
+      "modulo": "MM",
+      "proceso": "Salida a desguace",
+      "tipo": "Positivo",
+      "dependeDeTexto": "E2E-016",
+      "dependeDe": [
+        "E2E-016"
+      ],
+      "precondicion": "SN-TST-0001 disponible en CT01 (si no se usó en E2E-025, o recrearla).",
+      "resultadoEsperado": "Salida registrada con imputación a centro de coste.",
+      "criterioVerificacion": "Documento contabilizado y stock descontado.",
+      "estado": "Pendiente",
+      "resultadoReal": ""
+    },
+    {
+      "id": "E2E-027",
+      "orden": 27,
+      "modulo": "MM",
+      "proceso": "Envío a proveedor para subcontratación",
+      "tipo": "Positivo",
+      "dependeDeTexto": "E2E-016",
+      "dependeDe": [
+        "E2E-016"
+      ],
+      "precondicion": "Proveedor reparador PRV-TST-2002 creado. Material en stock.",
+      "resultadoEsperado": "Stock en poder del proveedor (stock de subcontratación).",
+      "criterioVerificacion": "Stock de subcontratación visible en MMBE.",
+      "estado": "Pendiente",
+      "resultadoReal": ""
+    },
+    {
+      "id": "E2E-028",
+      "orden": 28,
+      "modulo": "MM",
+      "proceso": "Retorno del proveedor de subcontratación",
+      "tipo": "Positivo",
+      "dependeDeTexto": "E2E-027",
+      "dependeDe": [
+        "E2E-027"
+      ],
+      "precondicion": "Stock en subcontratación.",
+      "resultadoEsperado": "Stock regresa a CT01.",
+      "criterioVerificacion": "Stock de subcontratación en cero.",
+      "estado": "Pendiente",
+      "resultadoReal": ""
+    },
+    {
+      "id": "E2E-029",
+      "orden": 29,
+      "modulo": "MM",
+      "proceso": "Ajuste de inventario por diferencia",
+      "tipo": "Positivo",
+      "dependeDeTexto": "E2E-016",
+      "dependeDe": [
+        "E2E-016"
+      ],
+      "precondicion": "Conteo físico distinto al stock contable.",
+      "resultadoEsperado": "Diferencia registrada y contabilizada.",
+      "criterioVerificacion": "Documento de diferencia visible en MB51.",
+      "estado": "Pendiente",
+      "resultadoReal": ""
+    },
+    {
+      "id": "E2E-030",
+      "orden": 30,
+      "modulo": "EWM",
+      "proceso": "Entrega entrante para EWM",
+      "tipo": "Positivo",
+      "dependeDeTexto": "E2E-015",
+      "dependeDe": [
+        "E2E-015"
+      ],
+      "precondicion": "Pedido general liberado. Centro CT03 con almacén EWM EW03 configurado.",
+      "resultadoEsperado": "Entrega entrante creada y distribuida a EWM.",
+      "criterioVerificacion": "Mensaje de distribución y entrega visible en el monitor.",
+      "estado": "Pendiente",
+      "resultadoReal": ""
+    },
+    {
+      "id": "E2E-031",
+      "orden": 31,
+      "modulo": "EWM",
+      "proceso": "Recepción y ubicación en depósito",
+      "tipo": "Positivo",
+      "dependeDeTexto": "E2E-030",
+      "dependeDe": [
+        "E2E-030"
+      ],
+      "precondicion": "Entrega entrante en EWM.",
+      "resultadoEsperado": "Tarea de entrada confirmada y stock ubicado en depósito.",
+      "criterioVerificacion": "Stock visible en el monitor de almacén.",
+      "estado": "Pendiente",
+      "resultadoReal": ""
+    },
+    {
+      "id": "E2E-032",
+      "orden": 32,
+      "modulo": "EWM",
+      "proceso": "Ubicación inexistente en EWM",
+      "tipo": "Negativo",
+      "dependeDeTexto": "E2E-030",
+      "dependeDe": [
+        "E2E-030"
+      ],
+      "precondicion": "Ubicación ficticia BIN-NOEXISTE no creada.",
+      "resultadoEsperado": "El sistema rechaza la ubicación.",
+      "criterioVerificacion": "Mensaje de ubicación no válida.",
+      "estado": "Pendiente",
+      "resultadoReal": ""
+    },
+    {
+      "id": "E2E-033",
+      "orden": 33,
+      "modulo": "EWM",
+      "proceso": "Salida con picking desde EWM",
+      "tipo": "Positivo",
+      "dependeDeTexto": "E2E-031",
+      "dependeDe": [
+        "E2E-031"
+      ],
+      "precondicion": "Stock en depósito y entrega de salida creada.",
+      "resultadoEsperado": "Picking confirmado y salida contabilizada.",
+      "criterioVerificacion": "Stock en EWM descontado.",
+      "estado": "Pendiente",
+      "resultadoReal": ""
+    },
+    {
+      "id": "E2E-034",
+      "orden": 34,
+      "modulo": "EWM",
+      "proceso": "Picking con cantidad mayor al stock",
+      "tipo": "Negativo",
+      "dependeDeTexto": "E2E-033",
+      "dependeDe": [
+        "E2E-033"
+      ],
+      "precondicion": "Stock en depósito menor a la cantidad del picking.",
+      "resultadoEsperado": "El sistema impide el picking.",
+      "criterioVerificacion": "Mensaje de stock insuficiente en EWM.",
+      "estado": "Pendiente",
+      "resultadoReal": ""
+    }
+  ],
+  "pasos": [
+    {
+      "caso": "E2E-001",
+      "paso": 1,
+      "transaccion": "MM01 (Crear material)",
+      "accion": "Seleccionar tipo MAT1, sector y grupo de artículos",
+      "valores": "MAT1; grupo de artículos de prueba",
+      "resultadoEsperado": "Pantalla de creación con datos básicos abierta",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-001",
+      "paso": 2,
+      "transaccion": "MM01 - Vista Básica 1/2",
+      "accion": "Completar descripción, UM base y grupo de materiales",
+      "valores": "MAT-TST-0001; UM = PI; denominación 'Material de prueba serializado'",
+      "resultadoEsperado": "Campos obligatorios completos",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-001",
+      "paso": 3,
+      "transaccion": "MM01 - Vista Compras",
+      "accion": "Completar grupo de compras y unidad de pedido",
+      "valores": "Grupo G01; UM pedido = PI",
+      "resultadoEsperado": "Vista Compras guardada",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-001",
+      "paso": 4,
+      "transaccion": "MM01 - Vista Contabilidad 1",
+      "accion": "Completar clase de valoración y precio estándar",
+      "valores": "Clase de valoración NUEVO; precio 1000,00",
+      "resultadoEsperado": "Vista Contabilidad guardada",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-001",
+      "paso": 5,
+      "transaccion": "MM01 - Vista Almacén",
+      "accion": "Asignar centro CT01 y almacén A001",
+      "valores": "Centro CT01; almacén A001",
+      "resultadoEsperado": "Vista Almacén guardada",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-001",
+      "paso": 6,
+      "transaccion": "Grabar",
+      "accion": "Guardar el material",
+      "valores": "-",
+      "resultadoEsperado": "Mensaje 'Material MAT-TST-0001 creado'",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-001",
+      "paso": 7,
+      "transaccion": "MM03 (Visualizar material)",
+      "accion": "Consultar y verificar las vistas",
+      "valores": "MAT-TST-0001",
+      "resultadoEsperado": "Las vistas Básica, Compras, Contabilidad y Almacén existen con los datos cargados",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-002",
+      "paso": 1,
+      "transaccion": "MM01",
+      "accion": "Crear material MAT-TST-0002 con vista Básica",
+      "valores": "MAT-TST-0002; UM = PI",
+      "resultadoEsperado": "Datos básicos cargados",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-002",
+      "paso": 2,
+      "transaccion": "MM01 - Vista Almacén / Gestión de lotes",
+      "accion": "Activar gestión de lotes (indicador de lote obligatorio)",
+      "valores": "Indicador de lote = activo",
+      "resultadoEsperado": "Indicador marcado",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-002",
+      "paso": 3,
+      "transaccion": "Completar vistas Compras, Contabilidad y Almacén",
+      "accion": "Replicar las vistas de E2E-001",
+      "valores": "Centro CT01",
+      "resultadoEsperado": "Vistas completas",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-002",
+      "paso": 4,
+      "transaccion": "Grabar y verificar con MM03",
+      "accion": "Confirmar el indicador de lote",
+      "valores": "MAT-TST-0002",
+      "resultadoEsperado": "Indicador de gestión de lotes activo",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-003",
+      "paso": 1,
+      "transaccion": "MM01",
+      "accion": "Crear material MAT-TST-0003 con datos mínimos",
+      "valores": "MAT-TST-0003; UM = PI; grupo de artículos de prueba",
+      "resultadoEsperado": "Grabado sin errores",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-003",
+      "paso": 2,
+      "transaccion": "Verificar",
+      "accion": "Comprobar que no haya mensajes bloqueantes",
+      "valores": "-",
+      "resultadoEsperado": "Sin mensajes de error",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-004",
+      "paso": 1,
+      "transaccion": "MM01",
+      "accion": "Intentar crear MAT-TST-0001 otra vez",
+      "valores": "MAT-TST-0001",
+      "resultadoEsperado": "Sistema indica que el número ya existe",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-004",
+      "paso": 2,
+      "transaccion": "Cancelar",
+      "accion": "Salir sin grabar",
+      "valores": "-",
+      "resultadoEsperado": "No se crea registro nuevo",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-005",
+      "paso": 1,
+      "transaccion": "MM01",
+      "accion": "Crear material sin UM base",
+      "valores": "MAT-TST-0004; UM base vacía",
+      "resultadoEsperado": "Campo obligatorio marcado",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-005",
+      "paso": 2,
+      "transaccion": "Grabar",
+      "accion": "Intentar guardar",
+      "valores": "-",
+      "resultadoEsperado": "Mensaje de campo obligatorio; no se graba",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-006",
+      "paso": 1,
+      "transaccion": "IQ01 (Crear números de serie) o transacción equivalente de la versión",
+      "accion": "Seleccionar material MAT-TST-0001 y crear series",
+      "valores": "Series SN-TST-0001 y SN-TST-0002",
+      "resultadoEsperado": "Series creadas",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-006",
+      "paso": 2,
+      "transaccion": "IQ03 / consulta de números de serie",
+      "accion": "Verificar estado de las series",
+      "valores": "MAT-TST-0001",
+      "resultadoEsperado": "Estado disponible en ambas series",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-007",
+      "paso": 1,
+      "transaccion": "IQ01",
+      "accion": "Crear SN-TST-0001 otra vez",
+      "valores": "MAT-TST-0001; SN-TST-0001",
+      "resultadoEsperado": "Sistema rechaza por serie existente",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-008",
+      "paso": 1,
+      "transaccion": "ME51N (Crear solicitud de pedido)",
+      "accion": "Seleccionar clase de documento de stock (por ejemplo SOLP de stock según versión)",
+      "valores": "Clase de documento de stock",
+      "resultadoEsperado": "Cabecera abierta",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-008",
+      "paso": 2,
+      "transaccion": "ME51N - Posición 10",
+      "accion": "Ingresar material, cantidad, fecha de entrega y centro",
+      "valores": "MAT-TST-0001; cantidad 10; centro CT01; almacén A001",
+      "resultadoEsperado": "Posición cargada",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-008",
+      "paso": 3,
+      "transaccion": "ME51N - Pestaña Valoración",
+      "accion": "Cargar precio de valoración",
+      "valores": "1000,00 ARS por PI",
+      "resultadoEsperado": "Valor total 10.000,00 ARS",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-008",
+      "paso": 4,
+      "transaccion": "ME51N - Pestaña Organización / Compras",
+      "accion": "Completar organización de compras y grupo de compras",
+      "valores": "ORG-TST; G01",
+      "resultadoEsperado": "Datos organizativos completos",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-008",
+      "paso": 5,
+      "transaccion": "Verificar y Grabar",
+      "accion": "Comprobar y guardar",
+      "valores": "-",
+      "resultadoEsperado": "Mensaje 'Creada la solicitud de pedido bajo el número X'",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-009",
+      "paso": 1,
+      "transaccion": "ME51N",
+      "accion": "Crear solicitud con MAT-TST-0001 sin precio",
+      "valores": "MAT-TST-0001; cantidad 10",
+      "resultadoEsperado": "Posición sin precio",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-009",
+      "paso": 2,
+      "transaccion": "Verificar / Grabar",
+      "accion": "Comprobar comportamiento",
+      "valores": "-",
+      "resultadoEsperado": "Registrar si advierte, bloquea o graba",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-010",
+      "paso": 1,
+      "transaccion": "ME54N (Liberar solicitud de pedido)",
+      "accion": "Ingresar el número de SolPed",
+      "valores": "Número de SolPed de E2E-008",
+      "resultadoEsperado": "Estrategia de liberación visible",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-010",
+      "paso": 2,
+      "transaccion": "ME54N - Pestaña Estrategia de liberación",
+      "accion": "Liberar cada código pendiente",
+      "valores": "Todos los códigos de la estrategia",
+      "resultadoEsperado": "Códigos con marca de liberación",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-010",
+      "paso": 3,
+      "transaccion": "Grabar",
+      "accion": "Guardar liberación",
+      "valores": "-",
+      "resultadoEsperado": "Indicador de liberación en estado completo",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-011",
+      "paso": 1,
+      "transaccion": "ME31K (Crear pedido abierto / contrato)",
+      "accion": "Seleccionar clase de contrato marco de stock (CPRO según versión)",
+      "valores": "Proveedor PRV-TST-1001; organización ORG-TST; grupo G01",
+      "resultadoEsperado": "Acceso de contrato cargado",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-011",
+      "paso": 2,
+      "transaccion": "ME31K - Referencia a solicitud",
+      "accion": "Usar 'Referencia a solicitud de pedido' e ingresar la SolPed liberada",
+      "valores": "Número de SolPed de E2E-010",
+      "resultadoEsperado": "Lista de selección muestra la posición",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-011",
+      "paso": 3,
+      "transaccion": "ME31K - Lista de selección",
+      "accion": "Marcar posición 10 y transferir",
+      "valores": "Posición 10",
+      "resultadoEsperado": "Posición incorporada al contrato",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-011",
+      "paso": 4,
+      "transaccion": "ME31K - Detalle de posición",
+      "accion": "Completar precio neto y condición de precio",
+      "valores": "Precio neto 1000,00; condición de precio de la versión",
+      "resultadoEsperado": "Precio cargado",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-011",
+      "paso": 5,
+      "transaccion": "Grabar",
+      "accion": "Guardar contrato",
+      "valores": "-",
+      "resultadoEsperado": "Mensaje 'Contrato creado bajo el número X'",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-012",
+      "paso": 1,
+      "transaccion": "ME31K",
+      "accion": "Referenciar la SolPed sin liberar (E2E-008)",
+      "valores": "Número de SolPed de E2E-008",
+      "resultadoEsperado": "Sistema impide o advierte la referencia",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-013",
+      "paso": 1,
+      "transaccion": "ME21N (Crear pedido)",
+      "accion": "Seleccionar clase Pedido general y 'Tomar' desde el contrato",
+      "valores": "Número de contrato de E2E-011",
+      "resultadoEsperado": "Datos heredados en la cabecera",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-013",
+      "paso": 2,
+      "transaccion": "ME21N - Posición",
+      "accion": "Verificar cantidad, precio y fecha de entrega",
+      "valores": "Cantidad 10",
+      "resultadoEsperado": "Valores correctos",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-013",
+      "paso": 3,
+      "transaccion": "Grabar",
+      "accion": "Guardar pedido",
+      "valores": "-",
+      "resultadoEsperado": "Mensaje 'Pedido general creado bajo el número X'",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-014",
+      "paso": 1,
+      "transaccion": "ME21N",
+      "accion": "Intentar pedido con cantidad 0 desde el contrato",
+      "valores": "Cantidad 0",
+      "resultadoEsperado": "Sistema rechaza la cantidad",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-015",
+      "paso": 1,
+      "transaccion": "ME29N (Liberar pedido)",
+      "accion": "Ingresar el pedido general",
+      "valores": "Número de pedido de E2E-013",
+      "resultadoEsperado": "Estado del pedido",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-015",
+      "paso": 2,
+      "transaccion": "ME29N - Liberar",
+      "accion": "Liberar si la estrategia lo requiere",
+      "valores": "-",
+      "resultadoEsperado": "Estado Activo o liberado",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-015",
+      "paso": 3,
+      "transaccion": "Grabar",
+      "accion": "Guardar",
+      "valores": "-",
+      "resultadoEsperado": "Pedido liberado",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-016",
+      "paso": 1,
+      "transaccion": "MIGO (Contabilizar movimiento de mercancías)",
+      "accion": "Acción 'Entrada de mercancías', referencia 'Pedido', clase de movimiento 101",
+      "valores": "Número de pedido de E2E-013",
+      "resultadoEsperado": "Línea de pedido recuperada",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-016",
+      "paso": 2,
+      "transaccion": "MIGO - Pestaña Material / Donde",
+      "accion": "Verificar material, centro, almacén y tipo de stock",
+      "valores": "MAT-TST-0001; CT01; A001",
+      "resultadoEsperado": "Datos correctos",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-016",
+      "paso": 3,
+      "transaccion": "MIGO - Pestaña Números de serie",
+      "accion": "Asignar series",
+      "valores": "SN-TST-0001 y SN-TST-0002 (si la cantidad es 10, asignar las series correspondientes)",
+      "resultadoEsperado": "Series asignadas",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-016",
+      "paso": 4,
+      "transaccion": "MIGO - Pestaña Lote (si aplica)",
+      "accion": "Asignar lote",
+      "valores": "LT-TST-01",
+      "resultadoEsperado": "Lote asignado",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-016",
+      "paso": 5,
+      "transaccion": "Verificar y Contabilizar",
+      "accion": "Comprobar y guardar",
+      "valores": "-",
+      "resultadoEsperado": "Mensaje de documento material contabilizado",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-016",
+      "paso": 6,
+      "transaccion": "MB51 / MMBE",
+      "accion": "Verificar documento y stock",
+      "valores": "CT01",
+      "resultadoEsperado": "Documento 101 y stock actualizado",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-017",
+      "paso": 1,
+      "transaccion": "MIGO",
+      "accion": "Crear nueva entrada referenciando el mismo pedido",
+      "valores": "Número de pedido de E2E-013",
+      "resultadoEsperado": "-",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-017",
+      "paso": 2,
+      "transaccion": "MIGO - Números de serie",
+      "accion": "Ingresar SN-TST-0001 ya consumida",
+      "valores": "SN-TST-0001",
+      "resultadoEsperado": "-",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-017",
+      "paso": 3,
+      "transaccion": "Verificar",
+      "accion": "Comprobar el documento",
+      "valores": "-",
+      "resultadoEsperado": "Sistema rechaza: serie no disponible",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-018",
+      "paso": 1,
+      "transaccion": "MIGO",
+      "accion": "Entrada referenciando pedido de cantidad 10 con cantidad 12",
+      "valores": "Cantidad 12",
+      "resultadoEsperado": "-",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-018",
+      "paso": 2,
+      "transaccion": "Verificar / Contabilizar",
+      "accion": "Comprobar advertencia o bloqueo",
+      "valores": "-",
+      "resultadoEsperado": "Registrar mensaje y tolerancia",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-019",
+      "paso": 1,
+      "transaccion": "MIGO",
+      "accion": "Entrada con lote LT-TST-99 bloqueado",
+      "valores": "LT-TST-99",
+      "resultadoEsperado": "-",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-019",
+      "paso": 2,
+      "transaccion": "Verificar",
+      "accion": "Comprobar bloqueo",
+      "valores": "-",
+      "resultadoEsperado": "Mensaje de lote bloqueado",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-020",
+      "paso": 1,
+      "transaccion": "MB51 (Lista de documentos de material)",
+      "accion": "Localizar el documento 101 de E2E-016",
+      "valores": "Documento de material de E2E-016",
+      "resultadoEsperado": "Documento localizado",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-020",
+      "paso": 2,
+      "transaccion": "MBST (Anular documento de material)",
+      "accion": "Ingresar número de documento y anular",
+      "valores": "Documento de E2E-016",
+      "resultadoEsperado": "Mensaje de anulación del documento",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-020",
+      "paso": 3,
+      "transaccion": "MMBE",
+      "accion": "Verificar stock",
+      "valores": "MAT-TST-0001 en CT01",
+      "resultadoEsperado": "Stock revertido a cero",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-021",
+      "paso": 1,
+      "transaccion": "MBST",
+      "accion": "Intentar anular el mismo documento por segunda vez",
+      "valores": "Documento anulado",
+      "resultadoEsperado": "Sistema rechaza la anulación",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-022",
+      "paso": 1,
+      "transaccion": "MB1B (Traslado) o MIGO con clase 301",
+      "accion": "Traslado entre centros: origen CT01, destino CT02, clase 301",
+      "valores": "Material MAT-TST-0001; serie SN-TST-0002; cantidad 1",
+      "resultadoEsperado": "Datos de origen y destino cargados",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-022",
+      "paso": 2,
+      "transaccion": "MIGO / MB1B - Números de serie",
+      "accion": "Asignar SN-TST-0002",
+      "valores": "SN-TST-0002",
+      "resultadoEsperado": "Serie asignada",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-022",
+      "paso": 3,
+      "transaccion": "Verificar y Contabilizar",
+      "accion": "Comprobar y guardar",
+      "valores": "-",
+      "resultadoEsperado": "Documento 301 contabilizado",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-022",
+      "paso": 4,
+      "transaccion": "MMBE CT01 y CT02",
+      "accion": "Verificar stock en ambos centros",
+      "valores": "-",
+      "resultadoEsperado": "CT01 disminuye y CT02 aumenta",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-023",
+      "paso": 1,
+      "transaccion": "MB1B - Clase 301",
+      "accion": "Trasladar 5 unidades con stock disponible 1",
+      "valores": "Cantidad 5",
+      "resultadoEsperado": "-",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-023",
+      "paso": 2,
+      "transaccion": "Verificar / Contabilizar",
+      "accion": "Comprobar el rechazo",
+      "valores": "-",
+      "resultadoEsperado": "Mensaje de stock insuficiente",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-024",
+      "paso": 1,
+      "transaccion": "MB1B - Clase 301",
+      "accion": "Intentar trasladar SN-TST-0002 desde CT01",
+      "valores": "SN-TST-0002",
+      "resultadoEsperado": "-",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-024",
+      "paso": 2,
+      "transaccion": "Verificar",
+      "accion": "Comprobar el rechazo",
+      "valores": "-",
+      "resultadoEsperado": "Mensaje de serie no disponible en origen",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-025",
+      "paso": 1,
+      "transaccion": "MIGO - Acción 'Devolución'",
+      "accion": "Referenciar pedido, clase de movimiento 122 (devolución a proveedor)",
+      "valores": "Número de pedido de E2E-013; cantidad 1",
+      "resultadoEsperado": "-",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-025",
+      "paso": 2,
+      "transaccion": "MIGO - Números de serie",
+      "accion": "Asignar serie a devolver",
+      "valores": "SN-TST-0001 (si no fue usada en otra prueba)",
+      "resultadoEsperado": "-",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-025",
+      "paso": 3,
+      "transaccion": "Verificar y Contabilizar",
+      "accion": "Guardar devolución",
+      "valores": "-",
+      "resultadoEsperado": "Documento de devolución contabilizado",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-026",
+      "paso": 1,
+      "transaccion": "MIGO - Salida de mercancías",
+      "accion": "Clase 551 (salida a desguace) con centro de coste",
+      "valores": "Centro de coste CC-TST-01; cantidad 1; serie SN-TST-0001",
+      "resultadoEsperado": "-",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-026",
+      "paso": 2,
+      "transaccion": "Verificar y Contabilizar",
+      "accion": "Guardar",
+      "valores": "-",
+      "resultadoEsperado": "Documento contabilizado y stock descontado",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-027",
+      "paso": 1,
+      "transaccion": "MIGO - Salida de mercancías",
+      "accion": "Clase 541 hacia el proveedor de subcontratación",
+      "valores": "Proveedor PRV-TST-2002; cantidad 1; serie SN-TST-0002",
+      "resultadoEsperado": "-",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-027",
+      "paso": 2,
+      "transaccion": "MMBE",
+      "accion": "Verificar stock de subcontratación",
+      "valores": "-",
+      "resultadoEsperado": "Stock visible en poder del proveedor",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-028",
+      "paso": 1,
+      "transaccion": "MIGO - Entrada de mercancías",
+      "accion": "Clase 542 desde el proveedor de subcontratación",
+      "valores": "Proveedor PRV-TST-2002; cantidad 1",
+      "resultadoEsperado": "-",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-028",
+      "paso": 2,
+      "transaccion": "MMBE",
+      "accion": "Verificar stock",
+      "valores": "-",
+      "resultadoEsperado": "Stock de subcontratación en cero",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-029",
+      "paso": 1,
+      "transaccion": "MI01 / MI04 / MI07 (Inventario físico)",
+      "accion": "Crear documento de inventario o conteo",
+      "valores": "Centro CT01; material MAT-TST-0001",
+      "resultadoEsperado": "Documento de conteo creado",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-029",
+      "paso": 2,
+      "transaccion": "MI04 / MI07",
+      "accion": "Registrar conteo con 1 unidad menos",
+      "valores": "Cantidad contada 9",
+      "resultadoEsperado": "Diferencia calculada",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-029",
+      "paso": 3,
+      "transaccion": "MI07 (Contabilizar diferencia)",
+      "accion": "Contabilizar la diferencia",
+      "valores": "-",
+      "resultadoEsperado": "Documento de diferencia contabilizado (701 o 702)",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-030",
+      "paso": 1,
+      "transaccion": "VL31N (Crear entrega entrante)",
+      "accion": "Referenciar pedido, fecha de entrega e identificador externo",
+      "valores": "Número de pedido de E2E-013; identificador externo de prueba",
+      "resultadoEsperado": "Resumen de la entrega visible",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-030",
+      "paso": 2,
+      "transaccion": "VL31N - Números de serie",
+      "accion": "Asignar series",
+      "valores": "SN-TST-0002",
+      "resultadoEsperado": "Serie asignada",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-030",
+      "paso": 3,
+      "transaccion": "Grabar",
+      "accion": "Guardar entrega",
+      "valores": "-",
+      "resultadoEsperado": "Mensaje de entrega grabada y distribuida a EWM",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-031",
+      "paso": 1,
+      "transaccion": "/SCWM/PRDI (Actualizar entregas entrantes) o equivalente",
+      "accion": "Buscar la entrega entrante",
+      "valores": "Número de entrega de E2E-030",
+      "resultadoEsperado": "Entrega visible",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-031",
+      "paso": 2,
+      "transaccion": "/SCWM/PRDI",
+      "accion": "Ejecutar entrada de mercancías",
+      "valores": "-",
+      "resultadoEsperado": "Estado de entrada concluido",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-031",
+      "paso": 3,
+      "transaccion": "/SCWM/MON (Monitor de almacén)",
+      "accion": "Crear tarea de almacén y confirmar ubicación",
+      "valores": "Ubicación de prueba BIN-TST-01",
+      "resultadoEsperado": "Tarea confirmada",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-031",
+      "paso": 4,
+      "transaccion": "/SCWM/MON",
+      "accion": "Verificar stock en depósito",
+      "valores": "-",
+      "resultadoEsperado": "Stock visible en la ubicación",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-032",
+      "paso": 1,
+      "transaccion": "/SCWM/MON - Confirmar tarea",
+      "accion": "Confirmar en ubicación inexistente BIN-NOEXISTE",
+      "valores": "BIN-NOEXISTE",
+      "resultadoEsperado": "-",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-032",
+      "paso": 2,
+      "transaccion": "Verificar",
+      "accion": "Comprobar el rechazo",
+      "valores": "-",
+      "resultadoEsperado": "Mensaje de ubicación no válida",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-033",
+      "paso": 1,
+      "transaccion": "VL01N (Crear entrega de salida) o equivalente",
+      "accion": "Crear entrega de salida para la cantidad a retirar",
+      "valores": "Cantidad 1",
+      "resultadoEsperado": "Entrega de salida creada",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-033",
+      "paso": 2,
+      "transaccion": "/SCWM/PRDO (Actualizar entregas salientes)",
+      "accion": "Crear y confirmar picking",
+      "valores": "-",
+      "resultadoEsperado": "Picking confirmado",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-033",
+      "paso": 3,
+      "transaccion": "VL02N / Contabilizar salida",
+      "accion": "Contabilizar la salida de mercancías",
+      "valores": "-",
+      "resultadoEsperado": "Stock descontado",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-034",
+      "paso": 1,
+      "transaccion": "/SCWM/PRDO",
+      "accion": "Crear picking con cantidad 20 cuando hay stock de 1",
+      "valores": "Cantidad 20",
+      "resultadoEsperado": "-",
+      "estado": ""
+    },
+    {
+      "caso": "E2E-034",
+      "paso": 2,
+      "transaccion": "Verificar",
+      "accion": "Comprobar el rechazo",
+      "valores": "-",
+      "resultadoEsperado": "Mensaje de stock insuficiente en EWM",
+      "estado": ""
+    }
+  ],
+  "resumen": [
+    {
+      "indicador": "Total de casos",
+      "cantidad": 34
+    },
+    {
+      "indicador": "Positivos",
+      "cantidad": 20
+    },
+    {
+      "indicador": "Negativos",
+      "cantidad": 13
+    },
+    {
+      "indicador": "Frontera",
+      "cantidad": 1
+    },
+    {
+      "indicador": "Pendientes",
+      "cantidad": 34
+    },
+    {
+      "indicador": "OK",
+      "cantidad": 0
+    },
+    {
+      "indicador": "Falla",
+      "cantidad": 0
+    },
+    {
+      "indicador": "Bloqueado",
+      "cantidad": 0
+    },
+    {
+      "indicador": "Total de pasos documentados",
+      "cantidad": 94
+    },
+    {
+      "indicador": "% casos OK",
+      "cantidad": 0
+    },
+    {
+      "indicador": "Transacciones listadas",
+      "cantidad": 74
+    }
+  ]
+}

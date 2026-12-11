@@ -1,0 +1,18 @@
+{
+  "name": "simulador-sap-s4hana-mm-ewm",
+  "version": "1.0.0",
+  "description": "Simulador web local y offline de SAP S/4HANA (MM + EWM) para práctica de QA. Datos y reglas FICTICIOS.",
+  "private": true,
+  "type": "module",
+  "license": "UNLICENSED",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node server/server.js",
+    "import-excel": "node server/import-excel.js",
+    "build-seed": "node server/build-seed.js",
+    "reset": "node -e \"import('./server/paths.js').then(p=>{p.escribirJSON(p.RUTAS.db,p.leerJSON(p.RUTAS.seed));console.log('data/sandbox-db.json restaurado desde el seed')})\"",
+    "smoke": "node server/test.js --smoke",
+    "test": "node server/test.js",
+    "report": "node server/report.js all"
+  }
+}
