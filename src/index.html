@@ -4,43 +4,70 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Simulador SAP S/4HANA (MM + EWM) · Sandbox ficticio</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230a6ed1'/%3E%3Ctext x='16' y='22' font-size='14' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3ESIM%3C/text%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230070f2'/%3E%3Ctext x='16' y='21' font-size='11' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3ESIM%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <header class="top">
-    <div class="brand"><span class="logo">SIM</span><div><b>S/4HANA · MM + EWM</b><small>Simulador local de práctica</small></div></div>
-    <div class="cmdbar"><input id="cmd" placeholder="/nMIGO, /n/SCWM/MON …" autocomplete="off" spellcheck="false" list="dl-tcodes"><button id="cmd_go" title="Ejecutar (Enter)">✔</button></div>
-    <nav class="nav">
-      <button data-vista="INICIO">Inicio</button>
-      <button data-vista="CASOS">Casos</button>
-      <button data-vista="CATALOGO">Transacciones</button>
-      <button data-vista="DATOS">Datos</button>
-      <button data-vista="SNAPSHOTS">Snapshots</button>
-      <button data-vista="CONFIG">Configuración</button>
-      <button data-vista="EVIDENCIAS">Evidencias</button>
-      <button data-vista="SMOKE">Smoke</button>
-    </nav>
-    <div class="badge-fict" title="Datos y reglas de simulación ficticios, sin relación con datos productivos ni de clientes">DATOS FICTICIOS · PRÁCTICA / PORTFOLIO</div>
-    <button class="tg" id="tg_panel" title="Mostrar/ocultar panel del caso">☰ Caso</button>
+  <!-- Shell bar (Fiori) -->
+  <header class="shell">
+    <div class="sh-l">
+      <button class="sh-ico" id="sh_menu" title="Menú de navegación" aria-label="Menú">☰</button>
+      <button class="sh-logo" id="sh_home" title="Ir a la página de inicio" aria-label="Página de inicio"><span>SAP</span></button>
+      <button class="sh-space" id="sh_space" title="Cambiar de página"><span id="sh_space_t">Página de inicio</span> <span class="car">▾</span></button>
+      <span class="sh-fict" title="Datos y reglas de simulación ficticios, con fines de práctica / portfolio. Sin relación con datos productivos ni de clientes.">SANDBOX · DATOS FICTICIOS</span>
+    </div>
+    <div class="sh-c">
+      <div class="sh-search" id="sh_search">
+        <span class="sh-search-ic" id="sh_search_ic"></span>
+        <input id="cmd" placeholder="Buscar en aplicaciones o /n..." autocomplete="off" spellcheck="false" aria-label="Buscar en aplicaciones o escribir transacción">
+        <div id="sugs" class="sugs" hidden></div>
+      </div>
+    </div>
+    <div class="sh-r">
+      <button class="sh-ico" id="sh_find" title="Buscar" aria-label="Buscar"></button>
+      <button class="sh-ico" id="sh_notif" title="Notificaciones" aria-label="Notificaciones"><span class="bdg" id="notif_n" hidden></span></button>
+      <button class="sh-ico" id="sh_help" title="Ayuda" aria-label="Ayuda"></button>
+      <button class="sh-btn" id="tg_panel" title="Abrir la Suite QA (casos, pasos, preparar estado, evidencias)">Suite QA (41 casos)</button>
+      <button class="sh-btn" id="sh_reset" title="Restaurar seed o snapshots">Reset / Snapshots</button>
+      <button class="sh-av" id="sh_user" title="Usuario de práctica">QA</button>
+    </div>
   </header>
-  <div class="layout">
-    <aside id="casos" class="side"></aside>
-    <main id="work" class="work"></main>
-    <aside id="panel" class="panel"></aside>
-  </div>
+  <nav class="spaces" id="spaces" aria-label="Espacios">
+    <button data-vista="INICIO">Mi página de inicio</button>
+    <button data-vista="ESP_MM">Materiales y Servicios</button>
+    <button data-vista="ESP_EWM">EWM Almacenes</button>
+    <button data-vista="ESP_QM">Calidad (QM)</button>
+    <button data-vista="ESP_COMPRAS">Compras e Inventario</button>
+    <button data-vista="QA">Auditoría QA</button>
+  </nav>
+
+  <main id="work" class="canvas"></main>
+
+  <!-- Drawer lateral "Suite QA": lista de casos + caso activo (oculto por defecto) -->
+  <div class="drawer-bg" id="drawer_bg"></div>
+  <aside class="drawer" id="drawer" aria-label="Suite QA">
+    <div class="dr-h">
+      <div class="dr-t"><b>Suite QA</b><small>Plan E2E del Excel + suite del simulador · datos ficticios</small></div>
+      <div class="dr-a">
+        <span class="dr-exp">Exportar evidencias:
+          <button class="btn sm" data-exp="json">JSON</button><button class="btn sm" data-exp="md">Markdown</button><button class="btn sm" data-exp="csv">CSV</button></span>
+        <button class="btn sm" id="dr_dock" title="Acoplar el drawer a la derecha para trabajar en paralelo">Acoplar</button>
+        <button class="btn sm" id="dr_close" title="Cerrar">✕</button>
+      </div>
+    </div>
+    <div class="dr-b">
+      <section id="casos" class="dr-list"></section>
+      <section id="panel" class="dr-det"></section>
+    </div>
+  </aside>
+  <button class="fab" id="fab" title="Abrir Suite QA"></button>
+
+  <!-- Barra de estado (mensajes S / I / W / E) -->
   <footer class="foot">
     <div id="status" class="status"></div>
     <div class="foot-r"><span id="guardado"></span><span id="sys"></span></div>
   </footer>
   <div id="datalists"></div>
-  <datalist id="dl-tcodes">
-    <option value="/nMM01"><option value="/nMM02"><option value="/nMM03"><option value="/nMSC1N"><option value="/nMSC2N"><option value="/nIQ01"><option value="/nIQ03">
-    <option value="/nME51N"><option value="/nME53N"><option value="/nME54N"><option value="/nME31K"><option value="/nME33K"><option value="/nME21N"><option value="/nME23N"><option value="/nME29N">
-    <option value="/nMIGO"><option value="/nMB1B"><option value="/nMBST"><option value="/nMB21"><option value="/nMB23"><option value="/nMB51"><option value="/nMB52"><option value="/nMMBE">
-    <option value="/nMI01"><option value="/nMI04"><option value="/nMI07"><option value="/nVL31N"><option value="/nVL01N"><option value="/nVL02N">
-    <option value="/n/SCWM/PRDI"><option value="/n/SCWM/MON"><option value="/n/SCWM/PRDO"><option value="/nSE16N">
-  </datalist>
   <script type="module" src="app.js"></script>
 </body>
 </html>
