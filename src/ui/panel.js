@@ -2,7 +2,7 @@
 import * as A from '../engine/autopilot.js';
 import { clone } from '../engine/engine.js';
 import { tcodesDeTexto } from '../engine/tcodes.js';
-import { ESTADOS } from '../engine/report.js';
+import { ESTADOS, construirReporte, aMarkdown, aCSV } from '../engine/report.js';
 import { app, $, $$, esc, guardar, abrir, api, estado, modal, confirmar, listaMensajes, reemplazarSistema, registrar, vista } from './core.js';
 
 const filtro = { suite: 'excel', estado: '', texto: '' };
@@ -48,7 +48,8 @@ export function renderPanel() {
   const el = $('#panel');
   const id = app.db.ui.casoActivo;
   const c = app.casos.find((x) => x.id === id);
-  if (!c) { el.innerHTML = '<div class="vacio">Seleccione un caso en la lista de la izquierda.</div>'; return; }
+  actualizarFab();
+  if (!c) { el.innerHTML = panelVacio(); bindPanelVacio(el); return; }
   const rc = app.db.resultados.casos[id];
   const pasos = app.pasos.filter((p) => p.caso === id);
   const nota = app.ext.notasCasos?.[id];
@@ -63,7 +64,7 @@ export function renderPanel() {
   let prevTx = [];
   el.innerHTML = `
     <div class="pn-h">
-      <div class="pn-nav"><button class="btn sm" id="pn_prev"${idx ? '' : ' disabled'}>◀</button><button class="btn sm" id="pn_next"${idx < app.casos.length - 1 ? '' : ' disabled'}>▶</button><button class="btn sm" id="pn_close" title="Ocultar panel">✖</button></div>
+      <div class="pn-nav"><button class="btn sm" id="pn_prev"${idx ? '' : ' disabled'}>◀</button><button class="btn sm" id="pn_next"${idx < app.casos.length - 1 ? '' : ' disabled'}>▶</button><button class="btn sm" id="pn_close" title="Cerrar Suite QA">✕</button></div>
       <div class="pn-id">${c.id} <span class="tipo t-${c.tipo}">${c.tipo}</span> <span class="mod">${c.modulo}</span> <span class="orden">Orden ${c.orden}</span></div>
       <div class="pn-t">${esc(c.proceso)}</div>
       <div class="pn-src">${esExcel(c) ? 'Fuente: Excel · hoja Casos_E2E / Pasos_detallados (texto literal)' : `<b>Agregado para la suite del simulador</b> · ${esc(c.origen || '')}`}</div>
@@ -79,10 +80,10 @@ export function renderPanel() {
       ${nota ? `<div class="nota nota-info"><b>Nota del simulador</b> (no forma parte del Excel): ${esc(nota)}</div>` : ''}
     </div>
     <div class="pn-sec acciones">
-      <button class="btn" id="pn_prep" title="Restaura el seed y ejecuta automáticamente las dependencias">⚙ Preparar estado${deps.length ? ` (${A.cierreDependencias(app.casos, id).length} dep.)` : ''}</button>
-      <button class="btn" id="pn_snap">📸 Snapshot antes del caso</button>
-      <button class="btn" id="pn_rest">⟲ Restaurar…</button>
-      <button class="btn" id="pn_auto" title="Ejecuta el caso con los valores del Excel sobre una copia aislada">🤖 Autoprueba</button>
+      <button class="btn" id="pn_prep" title="Restaura el seed y ejecuta automáticamente las dependencias">Preparar estado${deps.length ? ` (${A.cierreDependencias(app.casos, id).length} dep.)` : ''}</button>
+      <button class="btn" id="pn_snap">Snapshot antes del caso</button>
+      <button class="btn" id="pn_rest">Restaurar…</button>
+      <button class="btn" id="pn_auto" title="Ejecuta el caso con los valores del Excel sobre una copia aislada">Autoprueba</button>
     </div>
     ${auto ? `<div class="pn-sec auto ${auto.coincide ? 'ok' : 'fal'}"><b>Autoprueba del simulador:</b> ${auto.coincide ? '✔ coincide con el resultado esperado' : '✖ no coincide'} · <small>${esc(auto.esperado || '')} · ${esc(auto.ts?.slice(0, 19).replace('T', ' ') || '')}</small> <a href="#" id="pn_autov">ver mensajes</a><br><small>No reemplaza la ejecución manual ni marca el caso.</small></div>` : ''}
     ${Object.keys(ctx).length && app.db.referencias.preparadoPara ? `<div class="pn-sec refs"><div class="lbl">Referencias del estado preparado para ${esc(app.db.referencias.preparadoPara)}</div>${Object.entries(ctx).map(([k, v]) => `<span class="ref">${esc(CTX_TXT[k] || k)}: <b>${esc(v)}</b></span>`).join('')}</div>` : ''}
@@ -118,11 +119,16 @@ export function renderPanel() {
 
   $('#pn_prev').addEventListener('click', () => seleccionarCaso(app.casos[idx - 1].id));
   $('#pn_next').addEventListener('click', () => seleccionarCaso(app.casos[idx + 1].id));
-  $('#pn_close').addEventListener('click', () => document.body.classList.remove('con-panel'));
+  $('#pn_close').addEventListener('click', () => cerrarSuite());
   $('#pn_cfg')?.addEventListener('click', (e) => { e.preventDefault(); vista('CONFIG'); });
   $$('[data-ir]', el).forEach((b) => b.addEventListener('click', () => seleccionarCaso(b.dataset.ir)));
   $$('[data-act]', el).forEach((b) => b.addEventListener('click', () => { app.db.ui.pasoActivo = Number(b.dataset.act); guardar(); renderPanel(); }));
-  $$('.tx-btn', el).forEach((b) => b.addEventListener('click', () => { app.db.ui.pasoActivo = Number(b.dataset.paso); guardar(); renderPanel(); abrir(b.dataset.tx); }));
+  $$('.tx-btn', el).forEach((b) => b.addEventListener('click', () => {
+    app.db.ui.pasoActivo = Number(b.dataset.paso); guardar();
+    // Al abrir la transacción del paso, el drawer se cierra (salvo que esté acoplado) y queda el botón flotante del caso.
+    if (!document.body.classList.contains('drawer-dock')) document.body.classList.remove('con-panel');
+    renderPanel(); abrir(b.dataset.tx);
+  }));
   $$('.est-sel', el).forEach((s) => s.addEventListener('change', () => { const r = app.db.resultados.pasos[`${id}#${s.dataset.paso}`]; r.estado = s.value; r.actualizado = new Date().toISOString(); guardar(); renderPanel(); }));
   $$('.obs', el).forEach((t) => t.addEventListener('change', () => { const r = app.db.resultados.pasos[`${id}#${t.dataset.paso}`]; r.observacion = t.value; r.actualizado = new Date().toISOString(); guardar(); }));
   $('#pn_obs').addEventListener('change', (e) => { rc.observacion = e.target.value; rc.actualizado = new Date().toISOString(); guardar(); });
@@ -132,6 +138,70 @@ export function renderPanel() {
   $('#pn_rest').addEventListener('click', () => dialogoRestaurar(id));
   $('#pn_auto').addEventListener('click', () => { autoprueba(id); renderPanel(); });
   $('#pn_autov')?.addEventListener('click', (e) => { e.preventDefault(); modal(`Autoprueba ${id}`, `<p>${esc(auto.detalle)}</p>${auto.dependencias?.length ? `<p>Dependencias ejecutadas: ${auto.dependencias.join(', ')}</p>` : ''}${listaMensajes(auto.mensajes || [])}`); });
+}
+
+// ---------------------------------------------------------------- Drawer "Suite QA": abrir / cerrar / acoplar, botón flotante
+export function abrirSuite() { document.body.classList.add('con-panel'); actualizarFab(); }
+export function cerrarSuite() { document.body.classList.remove('con-panel', 'drawer-dock'); actualizarFab(); }
+export function alternarAcople() { document.body.classList.toggle('drawer-dock'); document.body.classList.add('con-panel'); actualizarFab(); }
+export function actualizarFab() {
+  const fab = $('#fab');
+  if (!fab) return;
+  const id = app.db.ui.casoActivo;
+  const abierto = document.body.classList.contains('con-panel');
+  fab.hidden = abierto;
+  const paso = app.db.ui.pasoActivo;
+  fab.innerHTML = id
+    ? `<span class="fab-k">Suite QA</span><b>${esc(id)}</b>${paso ? `<span>· Paso ${esc(paso)}</span>` : ''}<span class="fab-e e-${clsEst(estadoCaso(id))}">${esc(estadoCaso(id))}</span>`
+    : `<span class="fab-k">Suite QA</span><b>${app.casos.length} casos</b>`;
+}
+
+function panelVacio() {
+  const rEx = resumenSuite(app.plan.casos);
+  const rSim = resumenSuite(app.ext.casos);
+  return `<div class="pn-empty">
+    <h3>Suite QA del simulador</h3>
+    <p>Elija un caso en la lista para ver precondición, criterio de verificación y los pasos literales del Excel, registrar evidencias y marcar resultados.</p>
+    <div class="pn-kpis">${[['Plan E2E (Excel)', rEx], ['Suite simulador', rSim]].map(([t, r]) => `<div><b>${t}</b><span>${r.ok}/${r.total} OK · ${r.fal} Falla · ${r.blo} Bloqueado</span><div class="bar"><i style="width:${r.total ? (r.ok / r.total) * 100 : 0}%"></i></div></div>`).join('')}</div>
+    <div class="pn-acts">
+      <button class="btn pri" id="pv_auto">Autoprueba de todos los casos</button>
+      <button class="btn" id="pv_ev">Evidencias y exportación</button>
+      <button class="btn" id="pv_snap">Snapshots</button>
+    </div>
+    <p class="pn-src">Datos y reglas de simulación ficticios (práctica / portfolio).</p>
+  </div>`;
+}
+const resumenSuite = (casos) => {
+  const ests = casos.map((c) => estadoCaso(c.id));
+  return { total: casos.length, ok: ests.filter((e) => e === 'OK').length, fal: ests.filter((e) => e === 'Falla').length, blo: ests.filter((e) => e === 'Bloqueado').length };
+};
+function bindPanelVacio(el) {
+  $('#pv_auto', el).addEventListener('click', () => {
+    let ok = 0;
+    for (const c of app.casos) if (autoprueba(c.id).coincide) ok++;
+    const r = { ok: true, docs: [], mensajes: [{ tipo: ok === app.casos.length ? 'S' : 'W', texto: `Autoprueba: ${ok}/${app.casos.length} casos coinciden con el resultado esperado.` }] };
+    registrar('SANDBOX', 'Autoprueba de todos los casos', r);
+    estado(r.mensajes);
+    renderLista();
+  });
+  $('#pv_ev', el).addEventListener('click', () => { if (!document.body.classList.contains('drawer-dock')) cerrarSuite(); vista('EVIDENCIAS'); });
+  $('#pv_snap', el).addEventListener('click', () => { if (!document.body.classList.contains('drawer-dock')) cerrarSuite(); vista('SNAPSHOTS'); });
+}
+
+// ---------------------------------------------------------------- Exportación de evidencias (drawer y Auditoría QA)
+function descargar(nombre, contenido, tipo) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([contenido], { type: tipo }));
+  a.download = nombre;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+export async function exportarEvidencias(f) {
+  const rep = construirReporte(app.db, app.plan, app.ext);
+  const sello = rep.generado.replace(/[-:]/g, '').slice(0, 15);
+  const [cont, tipo] = f === 'md' ? [aMarkdown(rep), 'text/markdown'] : f === 'csv' ? [aCSV(rep), 'text/csv'] : [JSON.stringify(rep, null, 2), 'application/json'];
+  descargar(`reporte-evidencias-${sello}.${f}`, cont, `${tipo};charset=utf-8`);
+  try { await api('db', { method: 'PUT', body: app.db }); const r = await api(`export/${f}`, { method: 'POST' }); estado([{ tipo: 'S', texto: `Reporte ${f.toUpperCase()} descargado y guardado en ${r.archivo}.` }]); } catch { estado([{ tipo: 'W', texto: 'Reporte descargado (sin copia en disco: servidor no disponible).' }]); }
 }
 
 async function marcarCaso(id, est) {

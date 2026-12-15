@@ -34,16 +34,18 @@ Otro puerto: `PORT=8080 npm start`.
 | Funcionalidad | Detalle |
 |---|---|
 | **Plan del Excel (literal)** | `data/plan-e2e.json` se genera con un lector `.xlsx` propio (`server/xlsx-reader.js`); los textos de las 7 hojas se copian sin cambios. |
-| **Barra de comandos** | `/nMM01`, `/nME21N`, `/nMIGO`, `/n/SCWM/MON`… Las transacciones del catálogo que no están simuladas lo informan con una advertencia. |
+| **Interfaz estilo Fiori Launchpad** | Shell bar blanca (menú, búsqueda, notificaciones, ayuda, usuario), pestañas de espacios (*Mi página de inicio*, *Materiales y Servicios*, *EWM Almacenes*, *Calidad (QM)*, *Compras e Inventario*, *Auditoría QA*), tiles de 176×176 con contadores en vivo y transacciones con cabecera tipo Object Page y barra de estado de colores (verde / amarillo / rojo). Inspirada en los temas Horizon / Quartz Light, sin recursos externos. |
+| **Mi página de inicio** | *Tareas (N)* con los documentos pendientes reales del sandbox (SolPed para ME54N, pedidos para ME29N, tareas EWM abiertas en /SCWM/MON) y botones **AUTORIZAR** (llaman al motor) / **RECHAZAR** (solo oculta la tarea en la bandeja: regla simulada, el motor no modela el rechazo); *Noticias*, *Páginas* de acceso rápido y *Aplicaciones* (Favoritos / Mayor uso / Uso reciente). |
+| **Búsqueda / barra de comandos** | Campo "Buscar en aplicaciones o /n…": nombre de aplicación, código (`MIGO`), comando (`/nMM01`, `/n/SCWM/MON`) o caso (`E2E-016`). Las transacciones del catálogo que no están simuladas lo informan con una advertencia. |
 | **33 transacciones simuladas** | MM01/02/03, MSC1N/2N, IQ01/03, ME51N/53N/54N, ME31K/33K, ME21N/23N/29N, MIGO, MB1B, MBST, MB21/23, MB51/52, MMBE, MI01/04/07, VL31N, VL01N, VL02N, /SCWM/PRDI, /SCWM/MON, /SCWM/PRDO, SE16N. |
-| **Visor de casos** | Lista E2E-001…E2E-034 en orden, *Depende de* (con el estado de cada dependencia), precondición, resultado esperado, criterio de verificación y los 94 pasos con botones a la transacción. |
+| **Suite QA (drawer lateral)** | Oculto por defecto; se abre desde la shell bar, el botón flotante o la búsqueda. Se puede **acoplar** a la derecha para trabajar en la transacción en paralelo. Incluye exportación de evidencias. Lista E2E-001…E2E-034 en orden, *Depende de* (con el estado de cada dependencia), precondición, resultado esperado, criterio de verificación y los 94 pasos con botones a la transacción. |
 | **Resultados y evidencias** | Estado `Pendiente` / `OK` / `Falla` / `Bloqueado` por caso **y por paso**, *Resultado real / observación*, y registro automático de mensajes y documentos asociado al paso activo. |
 | **Exportación** | Reporte JSON / Markdown / CSV (descarga desde el navegador y copia en `evidencias/`). |
 | **Persistencia JSON** | `data/sandbox-db.json` (estado actual) y `data/seed-initial.json` (estado inicial = precondiciones). |
 | **Snapshots** | Manuales, automáticos al marcar un caso OK ("Después de E2E-0xx") y de respaldo antes de cada restauración, en `data/snapshots/`. |
 | **Preparar estado** | Restaura el seed y ejecuta automáticamente (autopiloto con los valores del Excel) las dependencias del caso. Pensado para E2E-022, E2E-027, E2E-030 y cualquier caso cuyas dependencias se consumieron. |
 | **Autoprueba** | Ejecuta un caso sobre una copia aislada y compara con el resultado esperado del Excel. Valida el simulador; **no** marca casos. |
-| **Precondiciones en vivo** | La pantalla Inicio evalúa las 12 precondiciones sobre el estado actual del sandbox. |
+| **Precondiciones en vivo** | *Auditoría QA → Resumen* evalúa las 12 precondiciones sobre el estado actual del sandbox. |
 
 ### Perfiles de material
 
@@ -128,7 +130,7 @@ en **ambos modos** de las reglas configurables.
 │   │   ├── engine.js       # maestros, compras, MIGO/MB1B/MBST, stock, reservas, inventario, EWM
 │   │   ├── autopilot.js    # guiones por caso con los valores del Excel
 │   │   ├── smoke.js · report.js · tcodes.js · db.js
-│   └── ui/                 # pantallas (MM, movimientos, EWM), visor de casos y vistas
+│   └── ui/                 # shell bar, launchpad, catálogo de espacios, pantallas (MM, movimientos, EWM), Suite QA y vistas
 ├── data/
 │   ├── plan-e2e.json       # copia literal del Excel (generado)
 │   ├── sim-extensions.json # casos agregados, smoke, notas y reglas configurables
@@ -156,12 +158,12 @@ en **ambos modos** de las reglas configurables.
 
 ## Flujo sugerido para el portfolio
 
-1. `npm start` → **Inicio**: revisar la leyenda y las precondiciones en vivo.
-2. Recorrer E2E-001 → E2E-034: **Activar** cada paso, abrir la transacción con su botón `/nXXXX`, ejecutar y marcar el estado.
+1. `npm start` → **Auditoría QA → Resumen**: revisar la leyenda y las precondiciones en vivo.
+2. Abrir **Suite QA** y recorrer E2E-001 → E2E-034: **Activar** cada paso, abrir la transacción con su botón `/nXXXX`, ejecutar y marcar el estado.
 3. Registrar el *Resultado real / observación* (mensajes y números de documento quedan como evidencia).
 4. Antes de E2E-022 / E2E-027 / E2E-030 usar **Preparar estado** o **Restaurar…**.
-5. Correr **Smoke** y la suite del simulador.
-6. **Evidencias** → exportar Markdown/CSV para adjuntar al portfolio.
+5. Correr **Auditoría QA → Smoke tests** y la suite del simulador.
+6. **Auditoría QA → Evidencias** (o el drawer Suite QA) → exportar Markdown/CSV para adjuntar al portfolio.
 
 ## Licencia y aviso
 

@@ -1,6 +1,8 @@
 // Núcleo de la UI: estado, persistencia, barra de estado, registro de evidencias y helpers de formulario.
 import { SIMULADAS, parsearComando } from '../engine/tcodes.js';
 import { clone } from '../engine/engine.js';
+import { espacioActual, tituloEspacio, ESPACIO_DE } from './catalog.js';
+import { ico } from './icons.js';
 
 export const app = {
   db: null, plan: null, ext: null, seed: null,
@@ -91,6 +93,7 @@ export function abrir(tcode, params = {}) {
   if (app.pantallas[t]) {
     app.actual = { tipo: 'tx', id: t, params };
     app.confirmar = null;
+    app.onAbrir?.(t);
     render();
     return true;
   }
@@ -100,15 +103,32 @@ export function abrir(tcode, params = {}) {
 }
 export function vista(id, params = {}) { app.actual = { tipo: 'vista', id, params }; render(); }
 
+// Renderiza la vista o transacción actual dentro del canvas del launchpad.
+// Transacciones: cabecera blanca tipo Object Page + cuerpo sobre fondo claro.
 export function render() {
   const cont = $('#work');
   const a = app.actual;
   const def = a.tipo === 'tx' ? app.pantallas[a.id] : app.vistas[a.id];
+  const esp = espacioActual(a);
   $('#cmd').value = a.tipo === 'tx' ? `/n${a.id}` : '';
-  $$('.nav button').forEach((b) => b.classList.toggle('on', a.tipo === 'vista' && b.dataset.vista === a.id));
-  cont.innerHTML = a.tipo === 'tx'
-    ? `<div class="tx-title"><span class="tx-code">${esc(a.id)}</span> ${esc(def.titulo || SIMULADAS[a.id] || '')}<span class="sim-tag" title="Pantalla de práctica">SIMULADO · DATOS FICTICIOS</span></div><div class="tx-body"></div>`
-    : `<div class="tx-body"></div>`;
+  $$('#spaces button').forEach((b) => b.classList.toggle('on', b.dataset.vista === esp));
+  const lbl = $('#sh_space_t');
+  if (lbl) lbl.textContent = a.tipo === 'tx' ? (def.titulo || SIMULADAS[a.id] || a.id) : a.id === 'INICIO' ? 'Página de inicio' : tituloEspacio(esp);
+  document.title = `${a.tipo === 'tx' ? `${a.id} · ` : ''}Simulador SAP S/4HANA (MM + EWM) · Sandbox ficticio`;
+  if (a.tipo === 'tx') {
+    const fav = app.esFavorito?.(a.id);
+    cont.innerHTML = `<div class="op-h"><div class="op-in">
+        <button class="op-back" id="op_back" title="Volver">${ico('back')}</button>
+        <div class="op-tt"><div class="op-t">${esc(def.titulo || SIMULADAS[a.id] || '')}</div><div class="op-s"><span class="tx-code">${esc(a.id)}</span> ${esc(tituloEspacio(ESPACIO_DE[a.id]))}</div></div>
+        <span class="sim-tag" title="Pantalla de práctica">SIMULADO · DATOS FICTICIOS</span>
+        <button class="op-fav${fav ? ' on' : ''}" id="op_fav" title="${fav ? 'Quitar de favoritos' : 'Agregar a favoritos'}">${ico('star')}</button>
+      </div></div><div class="op-b"><div class="tx-body"></div></div>`;
+    $('#op_back').addEventListener('click', () => { const u = app.ultimaVista || { id: ESPACIO_DE[a.id] || 'INICIO' }; vista(u.id, u.params); });
+    $('#op_fav').addEventListener('click', () => { app.alternarFavorito?.(a.id); render(); });
+  } else {
+    app.ultimaVista = a;
+    cont.innerHTML = `<div class="pg"><div class="tx-body"></div></div>`;
+  }
   def.render($('.tx-body', cont), a.params || {});
   cont.scrollTop = 0;
 }
@@ -123,7 +143,9 @@ export const F = {
   ro: (lbl, v) => `<div class="fld"><label>${esc(lbl)}</label><div class="ro">${esc(v === '' || v == null ? '—' : v)}</div></div>`,
 };
 export const grupo = (titulo, html, cls = '') => `<fieldset class="grp ${cls}"><legend>${esc(titulo)}</legend><div class="grid">${html}</div></fieldset>`;
-export const botones = (lista) => `<div class="toolbar">${lista.map(([id, txt, cls = '']) => `<button class="btn ${cls}" id="${id}">${txt}</button>`).join('')}</div>`;
+// Botones estilo Fiori: texto limpio (se quitan los símbolos decorativos iniciales).
+const textoBoton = (t) => String(t).replace(/^[^\p{L}\p{N}(]+/u, '');
+export const botones = (lista) => `<div class="toolbar">${lista.map(([id, txt, cls = '']) => `<button class="btn ${cls}" id="${id}">${textoBoton(txt)}</button>`).join('')}</div>`;
 export const nota = (txt, tipo = 'sim') => `<div class="nota nota-${tipo}">${tipo === 'sim' ? '<b>Regla simulada del sandbox:</b> ' : ''}${txt}</div>`;
 export function tabla(cols, filas, o = {}) {
   if (!filas.length) return `<div class="vacio">${esc(o.vacio || 'Sin datos.')}</div>`;

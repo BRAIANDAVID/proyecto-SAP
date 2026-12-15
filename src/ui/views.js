@@ -1,10 +1,12 @@
 // Vistas no transaccionales: Inicio, Casos, Catálogo, Datos, Snapshots, Configuración, Evidencias, Smoke
 import * as M from '../engine/engine.js';
 import { SIMULADAS, tcodesDeTexto } from '../engine/tcodes.js';
-import { construirReporte, aMarkdown, aCSV, resumen, AVISO } from '../engine/report.js';
+import { resumen, AVISO } from '../engine/report.js';
 import { ejecutarSmoke } from '../engine/smoke.js';
 import { app, S, $, $$, esc, val, F, grupo, botones, nota, tabla, abrir, api, estado, guardar, confirmar, render, registrar } from './core.js';
-import { seleccionarCaso, estadoCaso, autoprueba, crearSnapshot, restaurarSnapshot, restaurarSeed, renderPanel, renderLista } from './panel.js';
+import { seleccionarCaso, estadoCaso, autoprueba, crearSnapshot, restaurarSnapshot, restaurarSeed, renderPanel, renderLista, exportarEvidencias, abrirSuite } from './panel.js';
+import { VISTAS_QA, ESPACIOS } from './catalog.js';
+import { vInicioLaunchpad, vEspacio } from './launchpad.js';
 
 const txBtns = (texto) => tcodesDeTexto(texto).map((t) => `<button class="tx-btn" data-tx="${t}">/n${t}</button>`).join(' ');
 const bindTx = (el) => $$('.tx-btn[data-tx]', el).forEach((b) => b.addEventListener('click', () => abrir(b.dataset.tx)));
@@ -32,7 +34,7 @@ function evaluarPrecondicion(n) {
   }
 }
 
-function vInicio(el) {
+function vResumenQA(el) {
   const p = app.plan;
   const rEx = resumen(p.casos, app.db.resultados);
   const rSim = resumen(app.ext.casos, app.db.resultados);
@@ -44,15 +46,15 @@ function vInicio(el) {
       ${grupo('Resumen (hoja Resumen: valores del Excel vs. ejecución actual)', tabla([['indicador', 'Indicador'], ['cantidad', 'Excel'], ['actual', 'Sandbox']], p.resumen.map((x) => ({ ...x, actual: x.indicador === 'Total de pasos documentados' ? p.pasos.length : x.indicador === 'Transacciones listadas' ? p.transacciones.length : x.indicador === '% casos OK' ? rEx['% casos OK'] : rEx[x.indicador] ?? '' }))))}
     </div>
     ${grupo('Precondiciones (hoja Precondiciones) — verificación en vivo en el sandbox', tabla([['num', '#'], ['texto', 'Precondición general'], ['comoVerificar', 'Cómo verificarla', (v) => `${esc(v)} ${txBtns(v)}`], ['ok', 'Sandbox', (v, x) => `${v ? '<span class="pill p-S">✔ Cumple</span>' : '<span class="pill p-W">Pendiente</span>'} <small>${esc(x.det)}</small>`]], p.precondiciones.map((x) => { const [ok, det] = evaluarPrecondicion(x.num); return { ...x, ok, det }; })))}
-    ${grupo('Cómo empezar', `<ol class="pasos-inicio"><li>Elija un caso en la lista izquierda (orden E2E-001 → E2E-034). El panel derecho muestra precondición, criterio y los pasos literales del Excel.</li><li>Pulse <b>Activar</b> en un paso y abra la transacción con su botón <code>/nXXXX</code> o escribiéndola en la barra de comandos. Cada mensaje queda como evidencia del paso.</li><li>Marque el estado de cada paso y del caso (Pendiente / OK / Falla / Bloqueado) y registre el <i>Resultado real / observación</i>.</li><li>Para casos con dependencias ya consumidas (E2E-022, E2E-027, E2E-030…) use <b>Preparar estado</b> o <b>Restaurar…</b>.</li><li>Exporte el reporte en <b>Evidencias</b> (JSON / Markdown / CSV).</li></ol>`)}`;
+    ${grupo('Cómo empezar', `<ol class="pasos-inicio"><li>Abra la <b>Suite QA</b> (botón de la barra superior o botón flotante) y elija un caso (orden E2E-001 → E2E-034). El drawer muestra precondición, criterio y los pasos literales del Excel.</li><li>Pulse <b>Activar</b> en un paso y abra la transacción con su botón <code>/nXXXX</code> o escribiéndola en el campo de búsqueda (<code>/nMIGO</code>). Cada mensaje queda como evidencia del paso. Con <b>Acoplar</b> el drawer queda fijo a la derecha mientras trabaja.</li><li>Marque el estado de cada paso y del caso (Pendiente / OK / Falla / Bloqueado) y registre el <i>Resultado real / observación</i>.</li><li>Para casos con dependencias ya consumidas (E2E-022, E2E-027, E2E-030…) use <b>Preparar estado</b> o <b>Restaurar…</b>.</li><li>Exporte el reporte en <b>Evidencias</b> (JSON / Markdown / CSV).</li></ol>`)}`;
   bindTx(el);
 }
 
 function vCasos(el) {
   const filas = app.casos.map((c) => ({ ...c, est: estadoCaso(c.id), auto: app.db.resultados.autopruebas?.[c.id], suiteTxt: c.suite ? 'Simulador' : 'Excel' }));
-  el.innerHTML = botones([['ca_auto', '🤖 Autoprueba de todos los casos (aislada)', 'pri']]) + nota('La autoprueba ejecuta cada caso sobre una copia (seed + dependencias) con los valores del Excel y compara con el resultado esperado. Valida el simulador; no marca los casos ni reemplaza la ejecución manual.', 'info') +
+  el.innerHTML = botones([['ca_auto', 'Autoprueba de todos los casos (aislada)', 'pri']]) + nota('La autoprueba ejecuta cada caso sobre una copia (seed + dependencias) con los valores del Excel y compara con el resultado esperado. Valida el simulador; no marca los casos ni reemplaza la ejecución manual.', 'info') +
     tabla([['id', 'ID'], ['suiteTxt', 'Suite'], ['orden', 'Orden'], ['modulo', 'Módulo'], ['proceso', 'Proceso'], ['tipo', 'Tipo'], ['dependeDeTexto', 'Depende de'], ['est', 'Estado', pillEst], ['auto', 'Autoprueba', (a) => (a ? (a.coincide ? '<span class="pill p-S">coincide</span>' : '<span class="pill p-E">no coincide</span>') : '—')], ['x', 'Resultado real / observación', (v, x) => esc(app.db.resultados.casos[x.id]?.observacion || '')]], filas, { click: true });
-  $$('tr.clic', el).forEach((tr) => tr.addEventListener('click', () => seleccionarCaso(filas[tr.dataset.i].id)));
+  $$('tr.clic', el).forEach((tr) => tr.addEventListener('click', () => { seleccionarCaso(filas[tr.dataset.i].id); abrirSuite(); }));
   $('#ca_auto').addEventListener('click', () => {
     let ok = 0;
     for (const c of app.casos) if (autoprueba(c.id).coincide) ok++;
@@ -86,8 +88,8 @@ function vDatos(el) {
 }
 
 async function vSnapshots(el) {
-  el.innerHTML = grupo('Crear snapshot', [F.txt('Nombre', 'sn_n', `Snapshot ${new Date().toLocaleString('es-AR')}`)].join('') + '<div class="fld"><label>&nbsp;</label><button class="btn pri" id="sn_cr">📸 Crear (incluye resultados)</button></div>') +
-    grupo('Restaurar seed inicial (data/seed-initial.json)', '<div class="fld"><button class="btn" id="sn_seed1">⟲ Sistema al seed (conservar resultados)</button></div><div class="fld"><button class="btn peligro" id="sn_seed2">⟲ Todo al seed (resultados a Pendiente)</button></div>') +
+  el.innerHTML = grupo('Crear snapshot', [F.txt('Nombre', 'sn_n', `Snapshot ${new Date().toLocaleString('es-AR')}`)].join('') + '<div class="fld"><label>&nbsp;</label><button class="btn pri" id="sn_cr">Crear (incluye resultados)</button></div>') +
+    grupo('Restaurar seed inicial (data/seed-initial.json)', '<div class="fld"><button class="btn" id="sn_seed1">Sistema al seed (conservar resultados)</button></div><div class="fld"><button class="btn peligro" id="sn_seed2">Todo al seed (resultados a Pendiente)</button></div>') +
     '<div id="sn_l">Cargando…</div>';
   $('#sn_cr').addEventListener('click', async () => { await crearSnapshot(val('sn_n'), 'manual', null); vSnapshots(el); });
   $('#sn_seed1').addEventListener('click', () => restaurarSeed(true));
@@ -111,7 +113,7 @@ function vConfig(el) {
       F.sel('Estrategia de liberación de SolPed (Precondición 5)', 'cf_est', [['dos_codigos', 'Dos códigos (01, 02)'], ['simple', 'Liberación simple (01)']], c.estrategiaSolPed, { hint: 'Afecta a SolPed nuevas' }),
       F.chk('Pedido general sujeto a liberación (ME29N, E2E-015)', 'cf_lib', c.pedidoConLiberacion),
       F.chk('Crear automáticamente números de serie inexistentes al contabilizar EM / grabar entrega entrante', 'cf_ser', c.seriesAutoEnEM),
-    ].join('')) + botones([['cf_gr', '💾 Guardar configuración', 'pri'], ['cf_def', '↺ Valores por defecto']]);
+    ].join('')) + botones([['cf_gr', 'Guardar configuración', 'pri'], ['cf_def', 'Valores por defecto']]);
   const guardarCfg = (nueva) => {
     Object.assign(S().config, nueva);
     registrar('SANDBOX', 'Configuración de reglas', { ok: true, mensajes: [{ tipo: 'S', texto: `Configuración: E2E-009=${S().config.modoE2E009}, E2E-012=${S().config.modoE2E012}, E2E-018=${S().config.modoE2E018}, tolerancia=${S().config.toleranciaExcesoEM} %, estrategia SolPed=${S().config.estrategiaSolPed}, pedido con liberación=${S().config.pedidoConLiberacion}, series automáticas=${S().config.seriesAutoEnEM}.` }], docs: [] });
@@ -125,32 +127,18 @@ function vConfig(el) {
   $('#cf_def').addEventListener('click', () => guardarCfg(M.CONFIG_DEFECTO()));
 }
 
-function descargar(nombre, contenido, tipo) {
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([contenido], { type: tipo }));
-  a.download = nombre;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-}
 function vEvidencias(el) {
   const ev = [...app.db.evidencias].reverse();
-  el.innerHTML = grupo('Exportar reporte de evidencias', `<div class="toolbar">${['json', 'md', 'csv'].map((f) => `<button class="btn pri" data-f="${f}">⬇ ${f.toUpperCase()}</button>`).join('')}</div><small>Se descarga en el navegador y se guarda una copia en la carpeta <code>evidencias/</code> del proyecto.</small>`) +
+  el.innerHTML = grupo('Exportar reporte de evidencias', `<div class="toolbar">${['json', 'md', 'csv'].map((f) => `<button class="btn pri" data-f="${f}">Exportar ${f.toUpperCase()}</button>`).join('')}</div><small>Se descarga en el navegador y se guarda una copia en la carpeta <code>evidencias/</code> del proyecto.</small>`) +
     grupo(`Registro de evidencias (${ev.length})`, tabla([['id', '#'], ['ts', 'Fecha', (v) => esc(v.slice(0, 19).replace('T', ' '))], ['caso', 'Caso'], ['paso', 'Paso'], ['tcode', 'Transacción'], ['accion', 'Acción'], ['ok', 'OK', (v) => (v ? '✔' : '✖')], ['mensajes', 'Mensajes', (v) => v.map((m) => `<div class="m-${m.tipo}">[${m.tipo}] ${esc(m.texto)}</div>`).join('')], ['docs', 'Documentos', (v, x) => (x.ok ? v.map((d) => `${esc(d.tipo)} <b>${esc(d.numero)}</b>`).join('<br>') : '')]], ev.slice(0, 400), { vacio: 'Sin evidencias registradas.' })) +
-    botones([['ev_clr', '🗑 Vaciar registro de evidencias', 'peligro']]);
-  $$('[data-f]', el).forEach((b) => b.addEventListener('click', async () => {
-    const f = b.dataset.f;
-    const rep = construirReporte(app.db, app.plan, app.ext);
-    const sello = rep.generado.replace(/[-:]/g, '').slice(0, 15);
-    const [cont, tipo] = f === 'md' ? [aMarkdown(rep), 'text/markdown'] : f === 'csv' ? [aCSV(rep), 'text/csv'] : [JSON.stringify(rep, null, 2), 'application/json'];
-    descargar(`reporte-evidencias-${sello}.${f}`, cont, `${tipo};charset=utf-8`);
-    try { await api('db', { method: 'PUT', body: app.db }); const r = await api(`export/${f}`, { method: 'POST' }); estado([{ tipo: 'S', texto: `Reporte ${f.toUpperCase()} descargado y guardado en ${r.archivo}.` }]); } catch { estado([{ tipo: 'W', texto: 'Reporte descargado (sin copia en disco: servidor no disponible).' }]); }
-  }));
+    botones([['ev_clr', 'Vaciar registro de evidencias', 'peligro']]);
+  $$('[data-f]', el).forEach((b) => b.addEventListener('click', () => exportarEvidencias(b.dataset.f)));
   $('#ev_clr').addEventListener('click', async () => { if (await confirmar('Vaciar evidencias', 'Se eliminan todas las evidencias registradas (los estados de casos se conservan).')) { app.db.evidencias = []; guardar(); vEvidencias(el); renderPanel(); } });
 }
 
 function vSmoke(el) {
   const res = app.db.resultados.smoke || {};
-  el.innerHTML = nota('Smoke tests AGREGADOS para la suite del simulador (no forman parte del Excel). Se ejecutan sobre copias del seed: no modifican el estado actual.', 'info') + botones([['sm_go', '▶ Ejecutar smoke tests', 'pri']]) +
+  el.innerHTML = nota('Smoke tests AGREGADOS para la suite del simulador (no forman parte del Excel). Se ejecutan sobre copias del seed: no modifican el estado actual.', 'info') + botones([['sm_go', 'Ejecutar smoke tests', 'pri']]) +
     tabla([['id', 'ID'], ['titulo', 'Smoke test'], ['descripcion', 'Qué verifica'], ['r', 'Resultado', (v, x) => (res[x.id] ? `${res[x.id].ok ? '<span class="pill p-S">OK</span>' : '<span class="pill p-E">Falla</span>'} <small>${esc(res[x.id].detalle)} · ${res[x.id].ms} ms</small>` : '—')]], app.ext.smoke);
   $('#sm_go').addEventListener('click', () => {
     const rs = ejecutarSmoke(app.plan, app.ext, app.seed.sistema);
@@ -162,8 +150,20 @@ function vSmoke(el) {
   });
 }
 
+// Pestaña "Auditoría QA": subnavegación propia sobre las vistas de la suite.
+function enQA(id, fn) {
+  return (el, p) => {
+    el.innerHTML = `<div class="pg-h"><h1>Auditoría QA</h1><p>Plan E2E del Excel, suite del simulador, evidencias, snapshots y reglas configurables del sandbox. <b>Datos y reglas ficticios.</b></p></div>
+      <div class="ftabs qa-tabs">${VISTAS_QA.map(([v, t]) => `<button class="${v === id ? 'on' : ''}" data-qa="${v}">${t}</button>`).join('')}</div><div class="qa-body"></div>`;
+    $$('[data-qa]', el).forEach((b) => b.addEventListener('click', () => { app.actual = { tipo: 'vista', id: b.dataset.qa, params: {} }; render(); }));
+    fn($('.qa-body', el), p);
+  };
+}
+
 export const VISTAS = {
-  INICIO: { render: vInicio }, CASOS: { render: vCasos }, CATALOGO: { render: vCatalogo }, DATOS: { render: vDatos },
-  SNAPSHOTS: { render: vSnapshots }, CONFIG: { render: vConfig }, EVIDENCIAS: { render: vEvidencias }, SMOKE: { render: vSmoke },
+  INICIO: { render: vInicioLaunchpad },
+  ...Object.fromEntries(ESPACIOS.filter((e) => e.grupos).map((e) => [e.id, { render: vEspacio(e.id) }])),
+  QA: { render: enQA('QA', vResumenQA) }, CASOS: { render: enQA('CASOS', vCasos) }, CATALOGO: { render: enQA('CATALOGO', vCatalogo) }, DATOS: { render: enQA('DATOS', vDatos) },
+  SNAPSHOTS: { render: enQA('SNAPSHOTS', vSnapshots) }, CONFIG: { render: enQA('CONFIG', vConfig) }, EVIDENCIAS: { render: enQA('EVIDENCIAS', vEvidencias) }, SMOKE: { render: enQA('SMOKE', vSmoke) },
 };
 export { renderLista };
