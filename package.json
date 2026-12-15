@@ -13,6 +13,7 @@
     "reset": "node -e \"import('./server/paths.js').then(p=>{p.escribirJSON(p.RUTAS.db,p.leerJSON(p.RUTAS.seed));console.log('data/sandbox-db.json restaurado desde el seed')})\"",
     "smoke": "node server/test.js --smoke",
     "test": "node server/test.js",
-    "report": "node server/report.js all"
+    "report": "node server/report.js all",
+    "paquete": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/crear-paquete-portable.ps1"
   }
 }

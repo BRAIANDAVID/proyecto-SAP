@@ -25,7 +25,17 @@ npm run import-excel # regenera data/plan-e2e.json desde el Excel de docs/
 npm run build-seed   # regenera data/seed-initial.json
 ```
 
-Otro puerto: `PORT=8080 npm start`.
+Otro puerto: `PORT=8080 npm start` (en PowerShell: `$env:PORT=8080; npm start`).
+
+### Compartir con quien no tiene Node ni Git (Windows)
+
+Desde la carpeta del proyecto, en una terminal con Node disponible:
+
+```powershell
+npm run paquete
+```
+
+Crea `Simulador-SAP-portable.zip` en el Escritorio con el simulador, una copia de `node.exe` y `Iniciar simulador.bat`. No incluye tu `data/sandbox-db.json`, snapshots ni evidencias. Quien lo recibe: **Extraer todo** → doble clic en **`Iniciar simulador.bat`** → se abre `http://127.0.0.1:5180`. Cada copia guarda su propio avance en su carpeta `data`. Si Windows muestra "Windows protegió su PC": *Más información → Ejecutar de todas formas* (consultar antes con IT si hay políticas sobre ejecutables).
 
 ---
 
